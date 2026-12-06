@@ -296,6 +296,10 @@ export class Hero {
     this.scene.environmentIntensity = 0.02;
     pmrem.dispose();
 
+    // the camel model wears a striped blanket over its whole body (it read as a zebra): a plain camel instead
+    const coat: THREE.Object3D[] = [];
+    camel.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && /coat/i.test(((o as THREE.Mesh).material as THREE.Material).name)) coat.push(o); });
+    coat.forEach((o) => o.removeFromParent());
     const assets = {
       boulder1: boulder1.scene, dallah: dallah.scene, tent: tent.scene, firePit: firePit.scene,
       camel: { scene: camel.scene, clips: camel.animations },
