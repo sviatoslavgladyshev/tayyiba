@@ -3,6 +3,7 @@
 import gsap from 'gsap';
 import type { Chapter } from '../chapters';
 import { collection } from '../content';
+import { foodImage } from '../content/food-images';
 import { ar, en } from '../ui/ar';
 import { reducedMotion } from '../state';
 
@@ -20,6 +21,8 @@ export const collectionChapter: Chapter = (() => {
     count.textContent = `${pad(i + 1)} / ${pad(list.length)}`;
     bar.style.transform = `scaleX(${(i + 1) / list.length})`;
     const inner = h('div', 'look__word');
+    const src = foodImage(w.id);
+    if (src) { const f = h('figure', 'look__photo'); const img = h('img') as HTMLImageElement; img.src = src; img.alt = w.english; f.append(img); inner.append(f); }
     inner.append(ar(w.arabic, 'p', 'look__ar'), en(w.english, 'p', 'look__en'), h('p', 'look__tag', tag(w.gender, w.number)));
     const old = card.firstElementChild;
     card.append(inner);

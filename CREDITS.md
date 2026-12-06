@@ -29,7 +29,24 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | sand_01 (texture) | Rob Tuytel | Dune sand |
 | rogland_clear_night (HDRI) | Greg Zaal | Faint reflections on metal only |
 
-Fire, smoke, embers, stars, blowing sand, footprints and numerals are made in code.
+Fire, smoke, embers, stars, blowing sand, footprints, numerals, the pearl and the gold coin are made in code.
+
+## Food photos: Wikimedia Commons
+Cropped to 4:3 and resized; otherwise unchanged. CC BY-SA images remain under CC BY-SA.
+| Dish | File | Author | Licence | Source |
+|---|---|---|---|---|
+| coffee | Arabic coffee with dates.jpg | Slywire | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Arabic_coffee_with_dates.jpg |
+| sweets | UAE traditional sweets.jpg | Jove24 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:UAE_traditional_sweets.jpg |
+| fruit | 20241117 Fruit Platter anagoria.jpg | Anagoria | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:20241117_Fruit_Platter_anagoria.jpg |
+| mango-juice | Rubicon mango drink.jpg | Mx. Granger | CC0 | https://commons.wikimedia.org/wiki/File:Rubicon_mango_drink.jpg |
+| fish | Plated grilled fish (cropped).jpg | pompi | CC0 | https://commons.wikimedia.org/wiki/File:Plated_grilled_fish_(cropped).jpg |
+| meat | Shish kebab (8670798905).jpg | Shevchenko Alexander | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Shish_kebab_(8670798905).jpg |
+| chicken | Grilled chicken and fries.jpg | E4024 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Grilled_chicken_and_fries.jpg |
+| vegetables | Vegetables at vegetable market, Havelock Island, Andamans.jpg | Vyacheslav Argenberg | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Vegetables_at_vegetable_market,_Havelock_Island,_Andamans.jpg |
+| soup | Bowl of lentil soup with green and red lentils.jpg | Whoisjohngalt | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg |
+| salad | Fattoush.JPG | unknown | Public domain | https://commons.wikimedia.org/wiki/File:Fattoush.JPG |
+| hummus | Hummus plate.jpg | Orenrosenfeld | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg |
+| tabbouleh | Flickr - cyclonebill - Tabbouleh.jpg | cyclonebill | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Tabbouleh.jpg |
 
 ## Fonts (SIL Open Font License, bundled via Fontsource)
 - Newsreader (Production Type), Amiri (Khaled Hosny), Inter (Rasmus Andersson),

@@ -382,8 +382,8 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   awards: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
     s.put(fit(a.majlis, 2.1), 0.4, -5.4, 0.15);
-    s.fire(-1.5, -1.7, 0.8);
-    s.person(a.man, -2.75, -0.95, -1.5, -1.7);
+    s.fire(2.5, -1.9, 0.8);
+    s.person(a.man, 1.35, -1.15, 2.5, -1.9); // right of the numeral, clear of the text on the left
     return s.done();
   },
 };

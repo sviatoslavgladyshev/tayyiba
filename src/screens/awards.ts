@@ -20,7 +20,8 @@ export const awards: Chapter = (() => {
     const list = h('ol', 'awards');
     teams.forEach((t, n) => {
       const li = h('li', `awards__row awards__row--${t}${!tie && n === 0 ? ' is-winner' : ''}`);
-      li.append(h('span', 'awards__rank', tie ? '—' : String(n + 1).padStart(2, '0')), h('span', 'awards__team', TEAM_NAME[t]),
+      const tok = h('i', 'awards__token'); tok.dataset.token = t;
+      li.append(h('span', 'awards__rank', tie ? '—' : String(n + 1).padStart(2, '0')), tok, h('span', 'awards__team', TEAM_NAME[t]),
         h('span', 'awards__label', !tie && n === 0 ? 'Winner' : tie ? 'Tie' : 'Runner-up'), h('span', 'awards__pts', String(score[t])));
       list.append(li);
     });
