@@ -14,7 +14,7 @@ const saved = (() => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; }
 })();
 
-export const settings: Settings = { ...defaults, ...saved, sound: false }; // sound always needs a click first
+export const settings: Settings = { ...defaults, ...saved, sound: false, lowPower: false }; // sound always needs a click first; the 3D always starts on (a stray L must not hide it for good)
 
 type Listener = (s: Settings, key: keyof Settings) => void;
 const listeners = new Set<Listener>();

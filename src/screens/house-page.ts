@@ -7,7 +7,7 @@ import gsap from 'gsap';
 import type { Chapter } from '../chapters';
 import { sfx } from '../ui/sound';
 import { reducedMotion } from '../state';
-import { houseDoor, leaveHouse, onDish } from '../game/house';
+import { houseDoor, leaveHouse, onDish, onDoorClick } from '../game/house';
 
 const h = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
@@ -26,12 +26,13 @@ export function housePage(o: {
   inner: () => HouseInner;
   /** After the last page: walk out and go on to the next chapter (or just walk out). */
   last?: boolean;
+  /** No card: the page's text stands directly in the room, like the pages outside. */
+  bare?: boolean;
   onPlay?(): void;
 }): Chapter {
   let mode: 'landing' | 'inside' = 'landing';
   let arena: HTMLElement | null = null, entering = false, lastStep = 0;
   let inner: HouseInner | null = null;
-  let visited = false; // after the first visit, → in the desert moves on instead of going in
   let landing: HTMLElement;
 
   async function play() {
@@ -46,20 +47,20 @@ export function housePage(o: {
       entering = false;
       if (mode !== 'inside' || arena) return;
     }
-    arena = h('div', house ? 'arena arena--room' : 'arena');
+    arena = h('div', house ? `arena arena--room arena--${house.layout}` : 'arena');
     const bar = h('header', 'arena__bar');
     const glyph = h('span', 'arena__glyph', o.glyph); glyph.lang = 'ar';
-    const close = h('button', 'arena__close'); close.dataset.hover = ''; close.setAttribute('aria-label', 'Back to the desert'); close.innerHTML = '<span></span><span></span>';
+    const close = h('button', 'arena__close'); close.dataset.hover = ''; close.setAttribute('aria-label', 'Back to the desert'); close.innerHTML = house ? '<em>Step outside</em><span></span><span></span>' : '<span></span><span></span>';
     close.addEventListener('click', () => closeArena());
     bar.append(glyph, h('h2', 'arena__title', o.label), close);
     const stage = h('main', 'arena__stage');
-    const panel = h('article', `pop house-pop house-pop--${o.id}`);
+    const panel = h('article', o.bare ? `house-bare house-bare--${o.id}` : `pop house-pop house-pop--${o.id}`);
     stage.append(panel);
     arena.append(h('div', 'arena__bg'), bar, stage);
-    if (house) arena.append(h('p', 'arena__look', 'Drag to look around'));
     document.body.append(arena);
     inner = o.inner();
     inner.mount(panel);
+    onDoorClick(() => closeArena()); // the door carpet: click it to step outside
     o.onPlay?.();
     if (!reducedMotion) {
       gsap.fromTo(arena.querySelector('.arena__bg'), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.out' });
@@ -71,7 +72,7 @@ export function housePage(o: {
   function closeArena(after?: () => void) {
     const a = arena;
     if (!a) { after?.(); return; }
-    arena = null; inner = null; mode = 'landing'; visited = true; onDish(null);
+    arena = null; inner = null; mode = 'landing'; onDish(null); onDoorClick(null);
     landing?.classList.add('is-done');
     const lbl = landing?.querySelector('.play__label'); if (lbl) lbl.textContent = 'Go in again';
     const finish = () => { a.remove(); leaveHouse(() => document.documentElement.classList.remove('in-arena')).then(() => after?.()); };
@@ -91,32 +92,31 @@ export function housePage(o: {
   return {
     id: o.id, label: o.label, glyph: o.glyph, hero: 'side',
     mount(root) {
-      mode = 'landing'; visited = false;
+      mode = 'landing';
       landing = h('section', 'round');
       const t = h('h2', 'title round__title', o.label); t.dataset.reveal = '';
       const m1 = h('div', 'mask'); m1.append(t);
       const d = h('p', 'round__about', o.about); d.dataset.reveal = '';
       const m2 = h('div', 'mask'); m2.append(d);
-      const meta = h('p', 'round__meta', o.meta); meta.dataset.reveal = '';
-      const m3 = h('div', 'mask'); m3.append(meta);
+      const m3 = h('div', 'mask');
+      if (o.meta) { const meta = h('p', 'round__meta', o.meta); meta.dataset.reveal = ''; m3.append(meta); }
       const btn = h('button', 'play'); btn.dataset.hover = ''; btn.dataset.reveal = '';
-      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span><kbd>Enter</kbd>';
+      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span>';
       btn.addEventListener('click', () => play());
       const m4 = h('div', 'mask round__btn'); m4.append(btn);
       landing.append(m1, m2, m3, m4);
       root.append(landing);
     },
-    unmount() { onDish(null); arena?.remove(); arena = null; inner = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
+    unmount() { onDish(null); onDoorClick(null); arena?.remove(); arena = null; inner = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
     onKey(e) {
       if (entering) return true;
       const k = e.key.toLowerCase();
       if (mode === 'landing') {
         if (k === 'enter' || k === ' ') { play(); return true; }
-        if (!visited && ['arrowright', 'arrowdown', 'pagedown'].includes(k)) { play(); return true; }
         return false; // the chapter moves on as usual
       }
-      if (k === 'escape') { closeArena(); return true; }
       if (inner?.onKey?.(e)) return true;
+      if (k === 'escape') { closeArena(); return true; }
       if (['arrowright', 'arrowdown', 'pagedown', 'enter', ' '].includes(k)) { forward(); return true; }
       if (['arrowleft', 'arrowup', 'pageup'].includes(k)) { inner?.prev(); return true; }
       return false;
@@ -124,7 +124,6 @@ export function housePage(o: {
     canLeave(dir) {
       if (entering) return false;
       if (mode === 'inside') { if (dir > 0) forward(); else inner?.prev(); return false; }
-      if (dir > 0 && !visited) { play(); return false; }
       return true;
     },
   };

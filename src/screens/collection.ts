@@ -3,11 +3,11 @@
 // one you walk out and on to Round 1.
 import gsap from 'gsap';
 import { collection } from '../content';
-import { foodImage } from '../content/food-images';
 import { ar, en } from '../ui/ar';
 import { reducedMotion } from '../state';
+import { sfx } from '../ui/sound';
 import { housePage } from './house-page';
-import { onDish, selectDish } from '../game/house';
+import { onDish, selectDish, focusDish, pourCoffee, shakeCup } from '../game/house';
 
 /** Read more: a few words about each dish (English only). */
 const MORE: Record<string, string> = {
@@ -27,59 +27,136 @@ const MORE: Record<string, string> = {
 };
 
 const h = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const pad = (n: number) => String(n).padStart(2, '0');
 const tag = (g: string | null, n: string | null) => [g === 'f' ? 'feminine' : g === 'm' ? 'masculine' : '', n === 'pl' ? 'plural' : ''].filter(Boolean).join(' · ');
 const list = collection;
 
+// the dishes on the table (every collection word that has a dish), in table order
+const DISHES = ['food-coffee', 'food-fruit', 'food-sweets', 'food-mango-juice', 'food-hummus', 'food-tabbouleh',
+  'food-meat', 'food-fish', 'food-chicken', 'food-soup', 'food-salad', 'food-vegetables'];
+const dishes = DISHES.map((id) => list.find((w) => w.id === id)).filter((w) => !!w);
+const plain = (s: string) => { const t = s.replace(/^the /, '').replace(/ \/.*$/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+
 export const collectionChapter = housePage({
-  id: 'collection', label: 'The Collection', glyph: String.fromCharCode(0x0661),
-  about: 'Come in and meet the food of the majlis: one dish at a time. Say each word together.',
-  meta: `${list.length} words · say them together`,
+  id: 'collection', label: 'The Collection', glyph: String.fromCharCode(0x0661), bare: true,
+  about: 'Come in: the table is set with the food of the majlis. Pick up each dish, look closer, and say its name together.',
+  meta: '',
   inner: () => {
-    let i = 0, open = false;
-    let card: HTMLElement, count: HTMLElement, bar: HTMLElement;
-    function paint(dir: number) {
-      const w = list[i];
-      count.textContent = `${pad(i + 1)} / ${pad(list.length)}`;
-      bar.style.transform = `scaleX(${(i + 1) / list.length})`;
-      const inner = h('div', 'look__word');
-      const src = foodImage(w.id);
-      if (src) { const f = h('figure', 'look__photo'); const img = h('img') as HTMLImageElement; img.src = src; img.alt = w.english; f.append(img); inner.append(f); }
-      inner.append(ar(w.arabic, 'p', 'look__ar'), en(w.english, 'p', 'look__en'), h('p', 'look__tag', tag(w.gender, w.number)));
-      if (MORE[w.id]) {
-        const more = h('details', 'look__more') as HTMLDetailsElement;
-        if (open) more.open = true;
-        more.append(h('summary', '', 'Read more'), en(MORE[w.id], 'p'));
-        more.addEventListener('toggle', () => (open = more.open));
-        inner.append(more);
-      }
-      selectDish(w.id); // light the dish on the table
-      const old = card.firstElementChild;
-      card.append(inner);
-      if (reducedMotion) { old?.remove(); return; }
-      if (old) gsap.to(old, { y: -24 * dir, opacity: 0, duration: 0.4, ease: 'power2.in', onComplete: () => old.remove() });
-      gsap.from(inner.children, { y: 26 * dir, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.05, delay: old ? 0.15 : 0 });
+    // the buttons act like → (so 'Done' walks out, just as the key does)
+    const forward = () => dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    let i = -1;          // -1: the whole table; otherwise the dish looked at
+    let panel: HTMLElement;
+    const seen = new globalThis.Set<string>();
+
+    function overview() {
+      const box = h('div', 'dish');
+      const t = h('h3', 'dish__title', 'The table is set');
+      const a = h('p', 'dish__about', 'Click a dish to look closer, and say its name together.');
+      const go = h('button', 'dish__btn', seen.size ? 'Next dish →' : 'Begin with the coffee →'); go.dataset.hover = '';
+      go.addEventListener('click', forward);
+      box.append(t, a, go);
+      return box;
     }
-    return {
-      mount(panel) {
-        const head = h('header', 'pop__head');
-        count = h('span', 'pop__count');
-        const track = h('span', 'pop__track'); bar = h('i'); track.append(bar);
-        head.append(track, count);
-        card = h('div', 'look__card');
-        panel.append(head, card, h('p', 'game__hint look__hint', '→ next word · ← back · click a dish on the table'));
-        paint(1);
-        // click a dish on the table: its card opens, with more to read
-        onDish((id) => {
-          const k = list.findIndex((w) => w.id === id);
-          if (k < 0 || !card.isConnected) return;
-          open = true;
-          const dir = k >= i ? 1 : -1;
-          i = k; paint(dir);
-        });
+
+    // after the last dish: the host's invitation. In the Emirates the host keeps offering: eat, eat more!
+    let ate = false;
+    function feast() {
+      const box = h('div', 'dish');
+      box.append(h('h3', 'dish__title', ate ? 'Tasty!' : 'Please, eat!'));
+      if (!ate) {
+        box.append(en('The host will not sit back until every guest has eaten. Take a little of everything, and tell the host it is good.', 'p', 'dish__about'));
+        const eat = h('button', 'dish__btn', 'Eat with the host'); eat.dataset.hover = '';
+        eat.addEventListener('click', () => { ate = true; sfx.correct(); show2(dishes.length); });
+        box.append(eat);
+      } else {
+        box.append(ar('طيبة', 'p', 'dish__ar'), en('Good! Tasty! The nicest thanks to a host.', 'p', 'dish__about'));
+        const done = h('button', 'dish__btn', 'Thank you, step outside →'); done.dataset.hover = '';
+        done.addEventListener('click', forward);
+        box.append(done);
+      }
+      return box;
+    }
+
+    function info(k: number) {
+      const w = dishes[k];
+      const box = h('div', 'dish');
+      const g = tag(w.gender, w.number);
+      box.append(
+        ar(w.arabic, 'p', 'dish__ar'),
+        en(plain(w.english), 'p', 'dish__en'),
+      );
+      if (g) box.append(h('p', 'dish__tag', g));
+      if (MORE[w.id]) box.append(en(MORE[w.id], 'p', 'dish__more'));
+      if (w.id === 'food-coffee') {
+        // gahwa is poured for each guest in turn
+        const pour = h('button', 'dish__btn dish__pour', 'Pour the coffee'); pour.dataset.hover = '';
+        pour.addEventListener('click', () => pourCoffee());
+        box.append(pour);
+      }
+      const nav = h('div', 'dish__nav');
+      const back = h('button', 'dish__btn dish__btn--quiet', '← The table'); back.dataset.hover = '';
+      back.addEventListener('click', () => show(-1));
+      const next = h('button', 'dish__btn', k < dishes.length - 1 ? 'Next dish →' : 'To the meal →'); next.dataset.hover = '';
+      next.addEventListener('click', forward);
+      nav.append(back, next);
+      box.append(nav);
+      return box;
+    }
+
+    let shaking = false;
+    function show(k: number) {
+      if (shaking) return;
+      // leaving the coffee: first the guest's custom, shaking the empty finjan to say 'enough, thank you'
+      if (dishes[i]?.id === 'food-coffee' && k !== i && shakeCup()) {
+        shaking = true;
+        const note = h('p', 'dish__shake', 'You shake the empty cup: “Enough, thank you.”');
+        panel.querySelector('.dish')?.append(note);
+        if (!reducedMotion) gsap.from(note, { y: 12, opacity: 0, duration: 0.6, ease: 'expo.out' });
+        setTimeout(() => { shaking = false; if (panel.isConnected) { show2(k); } }, 2000);
+        return;
+      }
+      show2(k);
+    }
+    function show2(k: number) {
+      const dir = k > i ? 1 : -1;
+      i = k;
+      if (k >= 0 && k < dishes.length) seen.add(dishes[k].id);
+      const dish = k >= 0 && k < dishes.length ? dishes[k].id : null;
+      selectDish(dish);
+      focusDish(dish);
+      const box = k >= dishes.length ? feast() : k >= 0 ? info(k) : overview();
+      // a soft crossfade: the old text lifts away where it stands (taken out of the flow, so nothing
+      // jumps) while the new one settles in, line by line
+      const olds = [...panel.children] as HTMLElement[];
+      if (reducedMotion) { olds.forEach((o) => o.remove()); panel.append(box); return; }
+      const pr = panel.getBoundingClientRect();
+      for (const o of olds) {
+        const r = o.getBoundingClientRect();
+        gsap.killTweensOf(o); gsap.killTweensOf(o.children);
+        Object.assign(o.style, { position: 'absolute', left: `${r.left - pr.left}px`, top: `${r.top - pr.top}px`, width: `${r.width}px`, pointerEvents: 'none' });
+        gsap.to(o, { y: -12 * dir, opacity: 0, duration: 0.55, ease: 'power2.inOut', onComplete: () => o.remove() });
+      }
+      panel.append(box);
+      gsap.fromTo(box.children, { y: 16 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.06, delay: olds.length ? 0.22 : 0.1 });
+    }
+
+    const api = {
+      mount(p: HTMLElement) {
+        panel = p; i = -1;
+        panel.style.position = 'relative';
+        show(-1);
+        onDish((id) => { const k = dishes.findIndex((w) => w.id === id); if (k >= 0 && panel.isConnected) show(k); },
+          (id) => plain(dishes.find((w) => w.id === id)?.english ?? ''));
       },
-      next() { if (i >= list.length - 1) return false; i++; paint(1); return true; },
-      prev() { if (i <= 0) return false; i--; paint(-1); return true; },
+      next() {
+        if (i >= dishes.length) { if (ate) return false; ate = true; sfx.correct(); show2(dishes.length); return true; } // → eats, then walks out
+        show(i + 1); return true;
+      },
+      prev() { if (i < 0) return false; show(i - 1); return true; },
+      onKey(e: KeyboardEvent) {
+        if (e.key === 'Escape' && i >= 0) { show(-1); return true; } // Esc: back to the table first
+        return false;
+      },
     };
+    return api;
   },
 });

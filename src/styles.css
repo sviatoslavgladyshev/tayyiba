@@ -218,12 +218,10 @@ html[data-gl='off'] #still { display: block; }
 .play { display: inline-flex; align-items: center; gap: 16px; }
 .play__disc { position: relative; display: grid; place-items: center; width: 66px; height: 66px; border-radius: 50%; background: var(--text); color: #0b0b0b; transition: transform 0.5s var(--ease), background 0.3s; }
 .play__disc svg { margin-left: 3px; }
-.play__disc::before, .play__disc::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(232, 232, 232, 0.5); animation: ripple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
-.play__disc::after { animation-delay: 1.2s; }
 @keyframes ripple { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
 .play:hover .play__disc { transform: scale(1.08); background: #fff; }
 .play__label { font-family: var(--display); font-style: italic; font-size: 30px; }
-.play kbd { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); border: 1px solid rgba(232, 232, 232, 0.18); border-radius: 4px; padding: 2px 5px; }
+.play kbd { display: none; }
 .round.is-done .play__disc { background: transparent; color: var(--text); border: 1px solid rgba(232, 232, 232, 0.4); }
 .round.is-done .play__disc::before, .round.is-done .play__disc::after { display: none; }
 
@@ -311,6 +309,51 @@ html.is-dish .arena__bg, html.is-dish .arena__stage { cursor: pointer; }
 .look__more[open] summary::before { content: '– '; }
 .look__more p { margin: 8px 0 0; font-style: italic; }
 html.is-dish .arena__bg, html.is-dish .arena__stage { cursor: pointer; }
+.arena__look { font-family: var(--display) !important; font-style: italic; font-size: 15px !important; letter-spacing: 0 !important; text-transform: none !important; color: rgba(243, 217, 176, 0.6) !important; }
+.room-tip { position: fixed; left: 0; top: 0; z-index: 31; pointer-events: none; font-family: var(--display); font-style: italic; font-size: 17px; color: #f6ead6; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 0.2s; }
+.room-tip.is-on { opacity: 1; }
+/* The Collection inside: no card, the text stands in the room like the pages outside */
+.house-bare { width: min(30rem, 40vw); margin-right: 2vw; text-shadow: 0 2px 24px rgba(5, 4, 3, 0.8); }
+.dish__title { font-family: var(--serif); font-weight: 300; font-size: clamp(40px, 4vw, 60px); letter-spacing: -0.035em; line-height: 1; margin: 0; }
+.dish__about { font-family: var(--display); font-style: italic; font-size: 20px; line-height: 1.35; color: var(--dim); margin: 14px 0 0; }
+.dish__count { font-family: var(--display); font-style: italic; font-size: 17px; color: var(--dim); margin: 0; }
+.dish__ar { font-family: var(--arabic); font-size: clamp(56px, 5.4vw, 84px); line-height: 1.4; margin: 4px 0 0; color: #fff; }
+.dish__en { font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 2.4vw, 36px); letter-spacing: -0.02em; margin: -4px 0 0; }
+.dish__tag { font-family: var(--display); font-style: italic; font-size: 16px; color: var(--faint); margin: 6px 0 0; }
+.dish__more { font-family: var(--serif); font-weight: 300; font-size: 17px; line-height: 1.5; color: var(--dim); margin: 16px 0 0; max-width: 34ch; }
+.dish__shake { font-family: var(--display); font-style: italic; font-size: 19px; color: var(--gold, #e6b65c); margin: 18px 0 0; }
+.dish__photo { margin: 18px 0 0; width: 180px; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+.dish__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dish__nav { display: flex; gap: 28px; margin-top: 26px; }
+.dish__btn { font-family: var(--display); font-style: italic; font-size: 22px; color: var(--text); padding: 6px 0; border-bottom: 1px solid rgba(243, 217, 176, 0.45); margin-top: 22px; transition: border-color 0.3s, color 0.3s; }
+.dish__nav .dish__btn { margin-top: 0; }
+.dish__btn:hover { border-color: #f3d9b0; color: #f3d9b0; }
+.dish__btn--quiet { color: var(--dim); border-color: rgba(232, 232, 232, 0.18); }
+@media (max-aspect-ratio: 1/1) {
+  .house-bare { width: 100%; margin: 0; padding: 0 6px 20px; }
+  .dish__ar { font-size: 52px; }
+  .dish__more { font-size: 15px; }
+  .dish__photo { display: none; }
+}
+.arena--left .arena__bg { background: linear-gradient(270deg, rgba(5, 4, 3, 0) 30%, rgba(5, 4, 3, 0.5) 62%, rgba(5, 4, 3, 0.72)), linear-gradient(180deg, rgba(5, 4, 3, 0.55), rgba(5, 4, 3, 0) 18%); }
+.arena--left .arena__stage { justify-items: start; padding-right: 24px; padding-left: max(5vw, 40px); }
+.arena--left .arena__done { justify-self: start; }
+.arena--left .arena__bar { justify-content: flex-start; padding-left: max(5vw, 40px); padding-right: 120px; }
+.arena--left .arena__look { left: auto; right: 32px; }
+.arena--bottom .arena__bg { background: linear-gradient(180deg, rgba(5, 4, 3, 0.45), rgba(5, 4, 3, 0) 14%, rgba(5, 4, 3, 0) 40%, rgba(5, 4, 3, 0.78) 62%); }
+.arena--bottom .arena__stage { justify-items: center; align-items: end; padding: 0 24px 28px; }
+.arena--bottom .pop, .arena--bottom .arena__done { width: min(880px, 92vw); }
+.arena--bottom .pop__body--swipe { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; }
+.arena--bottom .arena__bar { justify-content: center; padding-right: 120px; }
+.arena--room .arena__close { position: relative; top: auto; right: auto; margin-left: 18px; width: auto; height: 30px; padding: 0 32px 0 13px; border-radius: 30px; background: rgba(5, 4, 3, 0.45); border-color: rgba(243, 217, 176, 0.3); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.arena--room .arena__close:hover { transform: none; border-color: #f3d9b0; }
+.arena--room .arena__close { transition: border-color 0.3s; } /* (no transform transition: it fought the entrance animation and left the pill 15px high) */
+.arena--room .arena__close em { font-family: var(--display); font-size: 15px; color: var(--text); }
+.arena--room .arena__close span { left: auto; right: 12px; width: 11px; top: 14px; }
+.arena--room .arena__bar { padding-right: 96px; align-items: center; }
+.arena--left .arena__bar { justify-content: flex-end; padding-left: 0; }
+.arena--bottom .pop__body--swipe { display: block; }
+.arena--bottom .pop, .arena--bottom .arena__done { width: min(720px, 92vw); }
 .doorfade { position: fixed; inset: 0; z-index: 29; background: #050403; opacity: 0; pointer-events: none; }
 
 html.in-arena #stage, html.in-arena .hud--bottom { opacity: 0; pointer-events: none; }
@@ -442,7 +485,10 @@ html.in-arena #stage, html.in-arena .hud--bottom { opacity: 0; pointer-events: n
 /* 3D tokens layer (pearl / gold drawn in WebGL over these spots) */
 .tokens { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
 html.has-tokens [data-token] { background: none !important; }
-.score__team i { width: 18px; height: 18px; }
+.score__team i { width: 26px; height: 26px; }
+.score { gap: 26px; }
+.score__team { gap: 10px; font-family: var(--display); font-style: italic; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.score__team b { font-family: var(--serif); font-style: normal; font-weight: 300; font-size: 22px; color: var(--text); }
 .awards__token { width: 34px; height: 34px; border-radius: 50%; }
 .awards__row { grid-template-columns: 34px 40px 1fr auto 52px !important; }
 .awards__row--gold .awards__team::before, .awards__row--pearl .awards__team::before { display: none !important; }
@@ -502,4 +548,17 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01s !important; }
+}
+
+/* inside a house the chapter's name and Step outside always share one row, at any width */
+.arena--room .arena__bar { flex-wrap: nowrap; }
+.arena--room .arena__title { white-space: nowrap; }
+@media (max-width: 700px) {
+  .arena--room .arena__bar { justify-content: center; padding: 70px 16px 0; }
+  .arena--room .arena__close { right: auto; top: auto; margin-left: 12px; }
+}
+@media (max-width: 460px) {
+  .arena--room .arena__close { width: 30px; padding: 0; flex: none; }
+  .arena--room .arena__close em { display: none; }
+  .arena--room .arena__close span { right: 9px; }
 }

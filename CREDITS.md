@@ -34,7 +34,6 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | brass_pot_01 | Rico Cilliers | Brass pot |
 | brass_goblets | Tina | Cups on the table |
 | carved_wooden_plate | Jan Martens | Plate on the table |
-| wooden_bowl_01 | Oliver Harries | Bowl on the table |
 | food_pomegranate_01 | Oliver Harries | Pomegranates |
 | clay_plaster (texture) | Amal Kumar | Walls of the house |
 | clay_floor_001 (texture) | Dimitrios Savva, Rico Cilliers | Floor of the house |

@@ -71,7 +71,9 @@ function webglOK() {
 }
 
 async function applyPower() {
-  const off = settings.lowPower || !webglOK();
+  const gl = webglOK();
+  if (!gl) console.warn('Tayyiba: this browser has no WebGL2, so the 3D desert is off. Open the page in Chrome, Safari or Firefox.');
+  const off = settings.lowPower || !gl;
   document.documentElement.dataset.gl = off ? 'off' : 'on';
   if (off) { hero?.stop(); chapters.setHero(null); setHouseDoor(null); return; }
   if (!hero) {

@@ -22,25 +22,32 @@ export interface Assets {
   tent: THREE.Object3D;      // Bedouin tent
   majlis: THREE.Object3D;    // open tent with cushions
   firePit: THREE.Object3D;
-  houses: Record<HouseKind, THREE.Object3D>; // mud-brick houses, each with a doorway at the front (+z)
+  houses: Record<'arches' | 'door' | 'small', THREE.Object3D>; // mud-brick houses, each with a doorway at the front (+z)
   camel: Rigged;             // decorated camel: Idle_01, Idle_02, WalkCycle (faces −z)
   fennec: Rigged;            // Idle, Walk, Trot, Gallop, Pounce (faces +z)
   gazelle: Rigged;           // Walk, Run, Eating, Idle… (faces +z)
   man: Rigged;               // a man in a thobe, idle
 }
 
-export interface Env { marks: SandMarks | null }
+export interface Env {
+  marks: SandMarks | null;
+  /** A fire already burning (the loading fire): the first fire() of the set takes it over, and its size stays the caller's. */
+  fire?: ReturnType<typeof campFire>;
+}
 
-export type HouseKind = 'arches' | 'door' | 'small';
+export type HouseKind = 'arches' | 'door' | 'small' | 'tent' | 'majlis';
 /** Where a house's doorway is, as a fraction of the house's width / height (front = +z). */
-const DOORWAY: Record<HouseKind, { x: number; w: number; h: number; arch: boolean }> = {
+const DOORWAY: Record<HouseKind, { x: number; w: number; h: number; arch: boolean; open?: boolean }> = {
   arches: { x: -0.24, w: 0.21, h: 0.34, arch: true },
   door: { x: 0.24, w: 0.155, h: 0.26, arch: false },
   small: { x: 0, w: 0.5, h: 0.6, arch: true },
+  // the tents are open at the front: no door carpet, we walk straight in under the cloth
+  tent: { x: 0, w: 0.3, h: 0.55, arch: false, open: true },
+  majlis: { x: 0, w: 0.4, h: 0.6, arch: false, open: true },
 };
 
 /** A doorway you can walk into: its centre on the threshold and the way it faces (outwards). */
-export interface Door { pos: THREE.Vector3; dir: THREE.Vector3; height: number; /** 0 closed → 1 open: the door carpet swings aside */ open(k: number): void }
+export interface Door { pos: THREE.Vector3; dir: THREE.Vector3; height: number; /** which inside (room.ts INTERIORS) */ interior: string; /** 0 closed → 1 open: the door carpet swings aside */ open(k: number): void }
 
 export interface Composition {
   group: THREE.Group;
@@ -300,17 +307,20 @@ class Set {
     const pit = fit(this.a.firePit, 0.22 * scale);
     this.put(pit, x, z);
     this.obstacles[this.obstacles.length - 1].r += 0.25; // keep a distance from the flames
-    const f = campFire(scale);
+    const own = this.env.fire;
+    this.env.fire = undefined;
+    const f = own ?? campFire(scale);
     f.group.position.set(x, 0.06, z);
     this.parts.push({
       group: f.group, light: f.light,
       update: (_dt, t) => f.update(t),
-      onReveal: (v) => f.group.scale.setScalar(Math.max(0.001, THREE.MathUtils.smoothstep(v, 0.35, 1))),
+      onReveal: own ? undefined : (v) => f.group.scale.setScalar(Math.max(0.001, THREE.MathUtils.smoothstep(v, 0.35, 1))),
     });
   }
   /** A mud-brick house facing the camera, its doorway lit from inside. Play walks in through it. */
-  house(kind: HouseKind, h: number, x: number, z: number, ry = 0) {
-    const o = fit(this.a.houses[kind], h);
+  house(kind: HouseKind, h: number, x: number, z: number, ry: number, interior: string) {
+    const src = kind === 'tent' ? this.a.tent : kind === 'majlis' ? this.a.majlis : this.a.houses[kind];
+    const o = fit(src, h);
     const size = new THREE.Box3().setFromObject(o, true).getSize(new THREE.Vector3()); // measured at the origin
     this.put(o, x, z, ry);
     const d = DOORWAY[kind];
@@ -321,37 +331,65 @@ class Set {
     const spill = new THREE.Mesh(new THREE.PlaneGeometry(dw * 3.4, dw * 4.4), new THREE.MeshBasicMaterial({ map: spillTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     spill.rotation.x = -Math.PI / 2;
     spill.position.set(local.x, 0.03, local.z + dw * 0.4); // centred on the threshold: the inner half is hidden by the walls
-    // the door: a woven carpet hung in the doorway, in two halves that swing inwards on Play
+    // the door: a soft woven carpet hung in the doorway, in two halves. It stirs in the
+    // night breeze; on Play the halves are drawn aside like curtains, gathering into folds.
     const tex = carpetTexture(d.arch);
-    const halves: THREE.Group[] = [];
-    for (const side of [-1, 1]) {
+    const halfW = dw / 2, ch = dh * 0.97;
+    const leaves: { geo: THREE.PlaneGeometry; rest: Float32Array; side: number }[] = [];
+    for (const side of d.open ? [] : [-1, 1]) {
       const t = tex.clone(); t.needsUpdate = true;
       t.repeat.x = 0.5; t.offset.x = side < 0 ? 0 : 0.5;
       const m = new THREE.MeshStandardMaterial({
         map: t, alphaTest: 0.5, roughness: 1, side: THREE.DoubleSide,
         emissive: new THREE.Color('#ff9a4a'), emissiveMap: t, emissiveIntensity: 0.22, // lamplight through the wool
       });
-      // alpha: the canvas is opaque inside the doorway shape, transparent outside it
-      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(dw / 2 * 0.98, dh * 0.97), m);
-      leaf.position.set(-side * dw / 4, dh * 0.97 / 2, 0);
-      const hinge = new THREE.Group();
-      hinge.position.set(local.x + side * dw / 2, 0, local.z + 0.02);
-      hinge.add(leaf);
-      o.add(hinge);
-      halves.push(hinge);
+      const geo = new THREE.PlaneGeometry(halfW, ch, 18, 24);
+      geo.translate(side * halfW / 2, ch / 2, 0); // left half: x ∈ [-halfW, 0]; right: [0, halfW]
+      const leaf = new THREE.Mesh(geo, m);
+      leaf.position.set(local.x, 0, local.z + 0.02);
+      o.add(leaf);
+      leaves.push({ geo, rest: (geo.attributes.position.array as Float32Array).slice(), side });
     }
-    const open = (k: number) => {
-      const a = THREE.MathUtils.smootherstep(k, 0, 1) * 1.45;
-      halves[0].rotation.y = a;   // left leaf swings in
-      halves[1].rotation.y = -a;  // right leaf swings in
-      halves.forEach((hg) => (hg.rotation.z = Math.sin(k * Math.PI) * 0.02)); // the cloth sways as it moves
+    let want = 0, k = 0, vel = 0;
+    const open = (x: number) => { want = x; };
+    const drape = (t: number, dt: number) => {
+      // a soft spring: the cloth lags behind and settles, never snaps
+      if (dt <= 0) { k = want; vel = 0; } // reduced motion: no swinging
+      else { const acc = (want - k) * 40 - vel * 11; vel += acc * dt; k += vel * dt; }
+      const g = THREE.MathUtils.clamp(k, 0, 1.08);
+      for (const L of leaves) {
+        const pos = L.geo.attributes.position as THREE.BufferAttribute;
+        const r = L.rest;
+        for (let i = 0; i < pos.count; i++) {
+          const x0 = r[i * 3], y0 = r[i * 3 + 1];
+          const u = 1 - Math.abs(x0) / halfW;  // 0 at the jamb (where it hangs) → 1 at the middle
+          const v = y0 / ch;                     // 0 hem → 1 top
+          // drawn aside, most at the tie-back (about a third of the way up), less at the top
+          const tie = 1 - Math.min(1, Math.abs(v - 0.38) * 1.25);
+          const gather = g * (0.55 + 0.33 * tie);
+          const jamb = L.side * halfW;
+          const x = jamb + (x0 - jamb) * (1 - gather);
+          // folds appear as the cloth bunches up; the hem swings in as we pass through
+          const folds = Math.sin(u * Math.PI * 6 + L.side) * 0.022 * gather * (0.6 + 0.4 * (1 - v));
+          const breeze = (Math.sin(t * 1.3 + u * 2.2 + L.side) * 0.6 + Math.sin(t * 2.7 + v * 4) * 0.4) * 0.012 * (1 - v) * (1 - 0.6 * g);
+          const push = -Math.sin(Math.min(1, g) * Math.PI) * 0.12 * (1 - v) * u;
+          const lift = g * 0.12 * (1 - v) * u * u;  // the inner corner of the hem lifts towards the tie-back
+          pos.setXYZ(i, x, y0 + lift, folds + breeze + push);
+        }
+        pos.needsUpdate = true;
+        L.geo.computeVertexNormals();
+      }
     };
-    o.add(glow, spill);
+    drape(0, 0);
+    this.parts.push({ group: new THREE.Group(), update: (dt, t) => drape(t, Math.min(dt, 1 / 30)) });
+    o.add(spill);
+    if (!d.open) o.add(glow);
     o.updateMatrix();
     this.door = {
       pos: local.clone().setY(dh * 0.5).applyMatrix4(o.matrix),
       dir: new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)),
       height: dh,
+      interior,
       open,
     };
     const mats = [glow.material, spill.material as THREE.MeshBasicMaterial];
@@ -456,7 +494,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ١: a fennec lives by the numeral: it trots, stops, listens, pounces.
   collection: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.house('arches', 4.4, 3.4, -7.8, -0.12);
+    s.house('arches', 4.4, 3.4, -7.8, -0.12, 'house-red');
     s.put(rock(a, 2, 1.3), -1.6, -2.0, 0.5);
     s.animal(FENNEC(a, 0.6, box2(-0.4, -3.0, 2.8, -0.5), v2(1.2, -0.8)));
     return s.done();
@@ -465,7 +503,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ٢: a house in the dunes, its door lit; two gazelles graze, wander and sometimes run.
   round1: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.house('door', 4.4, 1.2, -7.4);
+    s.house('door', 4.4, 1.2, -7.4, 0, 'house-blue');
     s.sway(tree(a, false, 2.8), -2.6, -4.2, 2.0, 0.6);
     s.animal(GAZELLE(a, 1.0, box2(-3.4, -4.6, 3.2, -1.0), v2(-1.6, -1.8)));
     s.animal(GAZELLE(a, 0.75, box2(-3.4, -4.6, 3.2, -1.0), v2(0.9, -3.4)));
@@ -477,7 +515,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
     const s = new Set(a, env, w * 0.5 + 0.15);
     s.put(fit(a.dallah, 0.62), -0.75, -0.5, 0.5);
     s.put(fit(a.lantern, 0.5), -1.45, -0.85, 0.3);
-    s.house('arches', 4.6, 3.1, -7.6);
+    s.house('tent', 3.3, 3.0, -7.0, 0, 'tent');
     s.animal(FENNEC(a, 0.5, box2(0.4, -3.6, 3.0, -1.6), v2(2.2, -2.4)));
     return s.done();
   },
@@ -485,7 +523,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ٤ (speed round): gazelles that run more than they walk.
   round3: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.house('small', 2.7, 2.5, -6.4);
+    s.house('small', 2.7, 2.5, -6.4, 0, 'court');
     s.put(rock(a, 2, 1.0), -2.0, -3.0, 0.8);
     s.animal(GAZELLE(a, 0.95, box2(-4.5, -5.0, 4.5, -1.2), v2(-3.0, -2.0), 0.75));
     s.animal(GAZELLE(a, 0.9, box2(-4.5, -5.0, 4.5, -1.2), v2(2.5, -4.0), 0.75));
@@ -495,8 +533,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ٥ (awards): the majlis tent with its cushions, a fire, the host, camels.
   awards: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.put(fit(a.majlis, 2.1), -0.9, -5.6, 0.15);
-    s.house('door', 4.4, 1.6, -8.4);
+    s.house('majlis', 2.3, -0.6, -6.0, 0.15, 'tent-gold');
     s.fire(2.5, -1.9, 0.8);
     s.person(a.man, 1.35, -1.15, 2.5, -1.9); // right of the numeral, clear of the text on the left
     return s.done();
@@ -512,7 +549,7 @@ function rng(seed: number) {
 /**
  * The desert between two stations (centred at z = 0; the camera rests at z = -3 at
  * the next station, so everything here sits in z ∈ [-2, 8], behind it). Quiver trees,
- * rocks and succulents stand to both sides; the camera flies over them.
+ * rocks and succulents stand to both sides, halfway between the scenes; the camera flies over them.
  */
 export function passage(a: Assets, seed: number): Composition {
   const r = rng(seed);
@@ -520,7 +557,7 @@ export function passage(a: Assets, seed: number): Composition {
   for (let i = 0; i < 5; i++) {
     const side = i % 2 ? 1 : -1;
     const x = side * (2.1 + r() * 2.0);
-    const z = 8 - i * 1.1 - r() * 0.4;
+    const z = 3.4 - i * 1.1 - r() * 0.4; // (well clear of the houses and tents at the back of each scene)
     const pick = r();
     if (pick < 0.3) s.sway(tree(a, r() < 0.4, 2.4 + r() * 1.6), x * 1.25, z, r() * 6, 0.6);
     else if (pick < 0.55) s.put(rock(a, r() < 0.5 ? 1 : 2, 0.4 + r() * 0.6), x * 1.2, z, r() * 6);

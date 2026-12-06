@@ -97,7 +97,8 @@ class TokenLayer {
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    const key = new THREE.DirectionalLight('#ffe2b8', 1.6); key.position.set(-0.5, 1, 1.2);
+    this.scene.environmentIntensity = 0.55; // lit like the desert scene: warm lamplight, no studio shine
+    const key = new THREE.DirectionalLight('#ffc98f', 1.9); key.position.set(-0.5, 1, 1.2);
     this.scene.add(key);
     this.proto = { gold: coin(), pearl: pearl() };
     this.resize();

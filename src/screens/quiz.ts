@@ -13,7 +13,7 @@ import { sfx } from '../ui/sound';
 import { ar, en } from '../ui/ar';
 import { awardFrom, type Team } from '../game/teams';
 import { reducedMotion } from '../state';
-import { houseDoor, leaveHouse } from '../game/house';
+import { houseDoor, leaveHouse, onDoorClick } from '../game/house';
 
 export interface PickQ { kind: 'pick'; image?: string; prompt: () => HTMLElement[]; options: { node: () => HTMLElement; correct: boolean }[]; after?: () => HTMLElement[] }
 export interface GapQ { kind: 'gap'; before: string; after: string; options: string[]; answer: string; english: string }
@@ -390,19 +390,19 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       entering = false;
       if (mode !== 'arena' || arena) return;
     }
-    arena = h('div', house ? 'arena arena--room' : 'arena');
+    arena = h('div', house ? `arena arena--room arena--${house.layout}` : 'arena');
     const bar_ = h('header', 'arena__bar');
     const glyph = h('span', 'arena__glyph', o.glyph); glyph.lang = 'ar';
     const title = h('h2', 'arena__title', o.label);
     const dl = h('div', 'arena__dots');
     dots = qs.map(() => { const d = h('i'); dl.append(d); return d; });
-    const close = h('button', 'arena__close'); close.dataset.hover = ''; close.setAttribute('aria-label', 'Back to the desert'); close.innerHTML = '<span></span><span></span>';
+    const close = h('button', 'arena__close'); close.dataset.hover = ''; close.setAttribute('aria-label', 'Back to the desert'); close.innerHTML = house ? '<em>Step outside</em><span></span><span></span>' : '<span></span><span></span>';
     close.addEventListener('click', () => closeArena());
     bar_.append(glyph, title, dl, close);
     stage = h('main', 'arena__stage');
     stage.append(buildCard());
     arena.append(h('div', 'arena__bg'), bar_, stage);
-    if (house) arena.append(h('p', 'arena__look', 'Drag to look around'));
+    onDoorClick(() => closeArena()); // the door carpet: click it to step outside
     document.body.append(arena);
     document.documentElement.classList.add('in-arena');
     render(false);
@@ -418,6 +418,7 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     if (!a) { after?.(); return; }
     arena = null;
     stopClock();
+    onDoorClick(null);
     // back out of the house; the desert page returns while the screen is dark
     const finish = () => { a.remove(); leaveHouse(() => document.documentElement.classList.remove('in-arena')).then(() => after?.()); };
     if (reducedMotion) finish();
@@ -494,13 +495,13 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       const meta = h('p', 'round__meta', `${qs.length} tasks${o.seconds ? ` · ${o.seconds} s each` : ''} · teams Pearl & Gold`); meta.dataset.reveal = '';
       const m3 = h('div', 'mask'); m3.append(meta);
       const btn = h('button', 'play'); btn.dataset.hover = ''; btn.dataset.reveal = '';
-      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span><kbd>Enter</kbd>';
+      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span>';
       btn.addEventListener('click', () => { mode = 'landing'; play(); });
       const m4 = h('div', 'mask round__btn'); m4.append(btn);
       landing.append(m1, m2, m3, m4);
       root.append(landing);
     },
-    unmount() { stopClock(); arena?.remove(); arena = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
+    unmount() { onDoorClick(null); stopClock(); arena?.remove(); arena = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
     onKey(e) {
       const k = e.key.toLowerCase();
       if (entering) return true; // walking in: wait
@@ -508,7 +509,7 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
         if (k === 'enter' || (k === ' ' && mode === 'landing')) { mode = 'landing'; play(); return true; }
         if (k === 'escape') return false;
         if (['arrowright', 'arrowdown', 'pagedown'].includes(k)) {
-          if (mode === 'landing') return step();
+          if (mode === 'landing') return false; // scrolling flies on; only Play / Enter goes inside
           if (arena) { step(true); return true; } // walk out of the house first, then fly on
           return false;
         }
@@ -527,7 +528,7 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       if (entering) return false;
       if (mode === 'arena') { if (dir > 0) step(); return false; }
       if (dir < 0) return true;
-      if (mode === 'landing') { step(); return false; }
+      if (mode === 'landing') return true; // scroll = fly to the next step
       if (arena) { step(true); return false; } // walk out first, then fly on
       return true;
     },

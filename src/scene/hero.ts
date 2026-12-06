@@ -5,6 +5,8 @@
 // Real assets: Poly Haven (CC0) scans + sand + night-sky HDRI, Khronos Fox, three.js birds.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { campFire } from './fire';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { buryInSand, sandBurst, type Reveal } from './reveal';
 import { SandMarks, Caravan } from './agents';
@@ -38,10 +40,10 @@ import pillowsUrl from '../assets/models/room/throw_pillows_01.glb?url';
 import potUrl from '../assets/models/room/brass_pot_01.glb?url';
 import gobletsUrl from '../assets/models/room/brass_goblets.glb?url';
 import plateUrl from '../assets/models/room/carved_wooden_plate.glb?url';
-import bowlUrl from '../assets/models/room/wooden_bowl_01.glb?url';
 import pomegranateUrl from '../assets/models/room/food_pomegranate_01.glb?url';
-import { Room } from './room';
-import { dishClicks } from '../game/house';
+import dallahPotUrl from '../assets/models/dallah_pot.glb?url';
+import { Room, INTERIORS, type RoomProps } from './room';
+import { dishClicks, dishName, doorClick } from '../game/house';
 import camelUrl from '../assets/models/camel.glb?url';
 import fennecUrl from '../assets/models/fennec.glb?url';
 import gazelleUrl from '../assets/models/gazelle.glb?url';
@@ -80,8 +82,12 @@ function glyphTexture(text: string) {
   return { texture: t, aspect: w / h };
 }
 
+// one loader for every model (the meshopt decoder is set up once); progress counts finished files
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+let loaded = 0;
 async function loadGLB(url: string) {
-  const gltf = await new GLTFLoader().loadAsync(url);
+  const gltf = await gltfLoader.loadAsync(url);
+  loaded++;
   gltf.scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -92,6 +98,8 @@ async function loadGLB(url: string) {
 }
 
 interface Station {
+  /** 0 → 1: the numeral wakes when its scene is reached (dark, then visible, then shining). */
+  shine?: number;
   spec: StationSpec;
   group: THREE.Group;
   glyph: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null;
@@ -123,7 +131,24 @@ export class Hero {
   private index = 0;
   private portrait = false;
   // inside a house: the room, the walk to the door (0 → 1) and the settle onto the seat
-  private room: Room | null = null;
+  private room: Room | null = null;                 // the inside we are in (or about to enter)
+  private rooms = new Map<string, Room>();          // each kind of inside, built the first time it is entered
+  private roomProps: RoomProps | null = null;
+  /** The furniture of the insides: loaded only once the desert is up (nobody walks in before that). */
+  private propsReady: Promise<RoomProps>;
+  private propsResolve!: (p: RoomProps) => void;
+  /** While the models load, the camp fire burns small and grows with the progress. */
+  private loaderFire: ReturnType<typeof campFire> | null = null;
+  private loadK = 0;
+  /** The numerals' shine: it rises with the loading, so they light up as the desert arrives. */
+  private glow = 0;
+  /** Adaptive resolution: the pixel ratio drops when frames get slow, and comes back when they are fast. */
+  private pr = Math.min(devicePixelRatio, 1.5);
+  private prMax = Math.min(devicePixelRatio, 1.5);
+  private ftime = 16;
+  private prCheck = 0;
+  /** What each station draws (meshes only: hiding lights would recompile every shader). */
+  private drawn = new Map<THREE.Object3D, { objs: THREE.Object3D[]; on: boolean; was: THREE.Object3D[] }>();
   private renderPass!: RenderPass;
   private inside = false;
   private walk = { k: 0 };
@@ -134,11 +159,17 @@ export class Hero {
   // looking around inside (drag): yaw / pitch away from the table
   private yaw = 0;
   private pitch = 0;
+  // close-up of a dish: the camera glides there (smoothed), and back to the seat
+  private focusId: string | null = null;
+  private camPos = new THREE.Vector3();
+  private camLook = new THREE.Vector3();
+  private camFresh = true;
   ready: Promise<void>;
 
   constructor(private canvas: HTMLCanvasElement, specs: StationSpec[]) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    this.renderer.setPixelRatio(this.pr);
+    this.propsReady = new Promise((r) => (this.propsResolve = r));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.setClearColor(HAZE);
     // Linear haze: everything near the current station is clear; the next station is hidden.
@@ -168,7 +199,7 @@ export class Hero {
       const h = GLYPH_H * 1.04, w = h * g.aspect;
       const glyph = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 1),
-        new THREE.MeshBasicMaterial({ map: g.texture, transparent: true, depthWrite: false, color: new THREE.Color(0.93, 0.92, 0.9), fog: false }),
+        new THREE.MeshBasicMaterial({ map: g.texture, transparent: true, depthWrite: false, color: new THREE.Color(0.8, 0.79, 0.77), fog: false }),
       );
       glyph.scale.set(w, h, 1);
       glyph.position.set(0, h / 2 - 0.02, 0); // ink stands on the sand
@@ -227,6 +258,12 @@ export class Hero {
     addEventListener('resize', this.resize);
     addEventListener('pointermove', (e) => this.mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
     this.resize();
+    // the loading fire: where the intro's camp fire will burn, small at first
+    const lf = campFire(1);
+    lf.group.position.set(0.35, 0.06, -1.0);
+    lf.group.scale.setScalar(0.12);
+    this.scene.add(lf.group);
+    this.loaderFire = lf;
     this.ready = this.load();
   }
 
@@ -237,36 +274,23 @@ export class Hero {
   }
 
   private async load() {
-    const [hdr, lantern, branches, quiver1, quiver2, succulent, boulder1, boulder2, dallah, tent, majlis, firePit, hArches, hDoor, hSmall, camel, fennec, gazelle, man] = await Promise.all([
-      new HDRLoader().loadAsync(hdrUrl), loadGLB(lanternUrl), loadGLB(branchesUrl),
-      loadGLB(quiver1Url), loadGLB(quiver2Url), loadGLB(succulentUrl), loadGLB(boulder1Url), loadGLB(boulder2Url),
-      loadGLB(dallahUrl), loadGLB(tentUrl), loadGLB(majlisUrl), loadGLB(firePitUrl),
-      loadGLB(houseArchesUrl), loadGLB(houseDoorUrl), loadGLB(houseSmallUrl),
-      loadGLB(camelUrl), loadGLB(fennecUrl), loadGLB(gazelleUrl), loadGLB(manUrl),
+    // ① first, only what the camp at the start needs: the fire grows while these arrive
+    const [hdr, firePit, dallah, man, tent, boulder1, camel, fennec] = await Promise.all([
+      new HDRLoader().loadAsync(hdrUrl), loadGLB(firePitUrl), loadGLB(dallahUrl), loadGLB(manUrl), loadGLB(tentUrl),
+      loadGLB(boulder1Url), loadGLB(camelUrl), loadGLB(fennecUrl),
     ]);
-    const [table, chandelier, pillows, pot, goblets, plate, bowl, pomegranate] = await Promise.all(
-      [tableUrl, chandelierUrl, pillowsUrl, potUrl, gobletsUrl, plateUrl, bowlUrl, pomegranateUrl].map(loadGLB));
-    this.room = new Room({
-      table: table.scene, lantern: chandelier.scene, pillows: pillows.scene, pot: pot.scene, goblets: goblets.scene,
-      plate: plate.scene, bowl: bowl.scene, pomegranate: pomegranate.scene, dallah: dallah.scene,
-    }, this.renderer);
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
     this.scene.environmentIntensity = 0.06; // night: only a hint of reflection on the brass
     hdr.dispose(); pmrem.dispose();
 
-    const assets: Assets = {
-      lantern: lantern.scene, branches: branches.scene,
-      quiver1: quiver1.scene, quiver2: quiver2.scene, succulent: succulent.scene,
-      boulder1: boulder1.scene, boulder2: boulder2.scene,
-      dallah: dallah.scene, tent: tent.scene, majlis: majlis.scene, firePit: firePit.scene,
-      houses: { arches: hArches.scene, door: hDoor.scene, small: hSmall.scene },
+    const assets = {
+      boulder1: boulder1.scene, dallah: dallah.scene, tent: tent.scene, firePit: firePit.scene,
       camel: { scene: camel.scene, clips: camel.animations },
       fennec: { scene: fennec.scene, clips: fennec.animations },
-      gazelle: { scene: gazelle.scene, clips: gazelle.animations },
       man: { scene: man.scene, clips: man.animations },
-    };
+    } as unknown as Assets; // (the rest is added in ②)
     // A caravan walks along the dunes to the right of the route, past every scene.
     const last = this.stations[this.stations.length - 1].z;
     this.caravan = new Caravan(assets.camel, {
@@ -274,19 +298,29 @@ export class Hero {
       groups: this.stations.map((s) => s.z - 4), perGroup: 3,
     }, this.marks);
     this.scene.add(this.caravan.group);
+    const intro = this.stations.filter((st) => !st.spec.glyph);
+    intro.forEach((st) => this.buildStation(st, assets, this.loaderFire ?? undefined));
+    await this.warmUp();
+    intro.forEach((st) => this.collectDrawn(st.group));
+    this.loadK = 1;
+    this.uncover(this.index, 0.8);
+
+    // ② then the rest of the desert, while the camp is already alive: each scene rises
+    //    out of the sand when the camera reaches it
+    const [lantern, branches, quiver1, quiver2, succulent, boulder2, majlis, hArches, hDoor, hSmall, gazelle] = await Promise.all([
+      loadGLB(lanternUrl), loadGLB(branchesUrl), loadGLB(quiver1Url), loadGLB(quiver2Url), loadGLB(succulentUrl),
+      loadGLB(boulder2Url), loadGLB(majlisUrl), loadGLB(houseArchesUrl), loadGLB(houseDoorUrl), loadGLB(houseSmallUrl),
+      loadGLB(gazelleUrl),
+    ]);
+    Object.assign(assets, {
+      lantern: lantern.scene, branches: branches.scene, quiver1: quiver1.scene, quiver2: quiver2.scene,
+      succulent: succulent.scene, boulder2: boulder2.scene, majlis: majlis.scene,
+      houses: { arches: hArches.scene, door: hDoor.scene, small: hSmall.scene },
+      gazelle: { scene: gazelle.scene, clips: gazelle.animations },
+    });
+    const rest = this.stations.filter((st) => !st.comp);
+    rest.forEach((st) => this.buildStation(st, assets));
     this.stations.forEach((st, i) => {
-      st.comp = (compositions[st.spec.id] ?? compositions.intro)(assets, st.glyphW, { marks: this.marks });
-      st.group.add(st.comp.group);
-      // Everything starts buried in sand; it is uncovered when the camera arrives.
-      st.group.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(st.comp.group, true);
-      buryInSand(st.comp.group, st.reveal, Math.min(box.max.y, 4));
-      box.max.y = Math.min(box.max.y, 3); box.min.y = 0;
-      box.expandByScalar(-0.1);
-      const b = sandBurst(box, this.lights);
-      this.scene.add(b.object);
-      st.burst = b.burst;
-      st.comp.onReveal?.(0);
       // The stretch of garden between this station and the next: what you fly through.
       if (i < this.stations.length - 1) {
         const p = passage(assets, i * 7 + 3);
@@ -296,7 +330,47 @@ export class Hero {
       }
     });
     await this.warmUp();
-    this.uncover(this.index, 0.8);
+    rest.forEach((st) => this.collectDrawn(st.group));
+    this.passages.forEach((p) => this.collectDrawn(p.group));
+    this.uncover(this.index, 0.2); // (if we flew on before it was here, it rises now)
+
+    const loadProps = async () => {
+      const [table, chandelier, pillows, pot, goblets, plate, pomegranate, dallahPot] = await Promise.all(
+        [tableUrl, chandelierUrl, pillowsUrl, potUrl, gobletsUrl, plateUrl, pomegranateUrl, dallahPotUrl].map(loadGLB));
+      return {
+        table: table.scene, lantern: chandelier.scene, pillows: pillows.scene, pot: pot.scene, goblets: goblets.scene,
+        plate: plate.scene, pomegranate: pomegranate.scene, dallah: dallah.scene, dallahPot: dallahPot.scene, diya: lantern.scene,
+        tent: tent.scene, majlis: majlis.scene,
+      } as RoomProps;
+    };
+    // the furniture of the insides comes after (nobody walks in before the desert is up)
+    this.roomProps = await loadProps();
+    this.propsResolve(this.roomProps);
+    // then, quietly, build every inside (one per step) so walking in never waits
+    for (const st of this.stations) {
+      const key = st.comp?.door?.interior;
+      if (!key || this.rooms.has(key)) continue;
+      await new Promise((r) => setTimeout(r, 400));
+      if (this.rooms.has(key)) continue;
+      const room = new Room(this.roomProps!, this.renderer, INTERIORS[key] ?? INTERIORS['house-red']);
+      this.rooms.set(key, room);
+      await this.renderer.compileAsync(room.scene, this.camera).catch(() => {});
+    }
+  }
+
+  /** A station's scene: built, buried in sand, ready to be uncovered when the camera arrives. */
+  private buildStation(st: Station, assets: Assets, fire?: ReturnType<typeof campFire>) {
+    st.comp = (compositions[st.spec.id] ?? compositions.intro)(assets, st.glyphW, { marks: this.marks, fire });
+    st.group.add(st.comp.group);
+    st.group.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(st.comp.group, true);
+    buryInSand(st.comp.group, st.reveal, Math.min(box.max.y, 4));
+    box.max.y = Math.min(box.max.y, 3); box.min.y = 0;
+    box.expandByScalar(-0.1);
+    const b = sandBurst(box, this.lights);
+    this.scene.add(b.object);
+    st.burst = b.burst;
+    st.comp.onReveal?.(0);
   }
 
   /** Upload every texture and compile every shader now, so nothing appears untextured while flying. */
@@ -382,34 +456,59 @@ export class Hero {
     });
     const ndc = new THREE.Vector2();
     const pickAt = (e: PointerEvent) => {
-      if (!this.room || !dishClicks()) return null;
+      if (!this.room) return null;
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-      return this.room.pick(ndc, this.camera);
+      const id = this.room.pick(ndc, this.camera, !!dishClicks());
+      return id === 'door' && !doorClick() ? null : id;
     };
+    // a small label by the pointer: the dish's name, or "Step outside" on the door carpet
+    const tip = document.createElement('div');
+    tip.className = 'room-tip';
+    document.body.append(tip);
     addEventListener('pointermove', (e) => {
       if (!drag && this.inside && this.room) {
         const id = free(e.target) ? pickAt(e) : null;
         this.room.hover(id);
         document.documentElement.classList.toggle('is-dish', !!id);
-      }
+        tip.textContent = id === 'door' ? 'Step outside' : id ? dishName(id) : '';
+        tip.classList.toggle('is-on', !!tip.textContent);
+        tip.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`;
+      } else if (!this.inside) tip.classList.remove('is-on');
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
-      this.yaw = THREE.MathUtils.clamp(drag.yaw + dx * 0.005, -2.4, 2.4);
+      this.yaw = drag.yaw + dx * 0.005; // all the way round: the door behind, the windows
       this.pitch = THREE.MathUtils.clamp(drag.pitch - dy * 0.004, -0.55, 0.75);
     });
     const end = (e: PointerEvent) => {
       if (!drag) return;
-      if (!drag.moved && e.type === 'pointerup') { const id = pickAt(e); if (id) dishClicks()?.(id); }
+      if (!drag.moved && e.type === 'pointerup') {
+        const id = pickAt(e);
+        tip.classList.remove('is-on');
+        if (id === 'door') doorClick()?.();
+        else if (id) dishClicks()?.(id);
+      }
       drag = null; setTimeout(() => document.documentElement.classList.remove('is-looking'), 0); };
     addEventListener('pointerup', end);
     addEventListener('pointercancel', end);
   }
 
   selectDish(id: string | null) { this.room?.select(id); }
+  pourCoffee() { this.room?.startPour(); }
+  shakeCup() { this.room?.shakeCup(); }
+  focusDish(id: string | null) {
+    if (id === this.focusId) return;
+    this.focusId = id;
+    gsap.to(this, { yaw: 0, pitch: 0, duration: 1.0, ease: 'power2.inOut' }); // turn back to face it
+  }
+
+  get layout() {
+    const d = this.stations[this.index]?.comp?.door;
+    return (d && INTERIORS[d.interior]?.layout) || 'right';
+  }
 
   /** Does the current station have a house to walk into? */
-  get hasHouse() { return !!(this.room && this.stations[this.index]?.comp?.door); }
+  get hasHouse() { return !!this.stations[this.index]?.comp?.door; }
 
   private veil(to: number, duration: number) {
     return new Promise<void>((res) => gsap.to(this.fade, { opacity: to, duration, ease: 'power1.inOut', onComplete: () => res() }));
@@ -419,7 +518,19 @@ export class Hero {
   async enterHouse() {
     const st = this.stations[this.index];
     const door = st?.comp?.door;
-    if (!this.room || !door || this.inside) return;
+    if (!door || this.inside) return;
+    if (!this.roomProps) this.roomProps = await this.propsReady; // (only if Play is pressed in the first seconds)
+    if (this.inside || this.stations[this.index] !== st) return;
+    // this step's inside: built (and its shaders compiled) while we walk to the door
+    let room = this.rooms.get(door.interior);
+    let ready: Promise<unknown> = Promise.resolve();
+    if (!room) {
+      room = new Room(this.roomProps, this.renderer, INTERIORS[door.interior] ?? INTERIORS['house-red']);
+      this.rooms.set(door.interior, room);
+      ready = this.renderer.compileAsync(room.scene, this.camera).catch(() => {});
+    }
+    this.room = room;
+    this.camFresh = true;
     if (reducedMotion) {
       await this.veil(1, 0.25);
     } else {
@@ -430,11 +541,12 @@ export class Hero {
       await new Promise<void>((res) => {
         // the first step starts at once: no rise, no glide, straight towards the door
         gsap.to(this.walk, { k: 1, duration: 2.1, ease: 'sine.inOut', onComplete: () => res() });
-        gsap.to(this.fade, { opacity: 1, duration: 0.4, delay: 1.75, ease: 'power1.in' });
+        gsap.to(this.fade, { opacity: 1, duration: 0.5, delay: 1.6, ease: 'power1.in' });
       });
     }
+    await ready;
     this.inside = true;
-    this.renderPass.scene = this.room.scene;
+    this.renderPass.scene = room.scene;
     this.settle.k = reducedMotion ? 1 : 0;
     if (!reducedMotion) gsap.to(this.settle, { k: 1, duration: 2.2, ease: 'power3.out' });
     await this.veil(0, reducedMotion ? 0.25 : 0.8);
@@ -448,12 +560,39 @@ export class Hero {
     this.inside = false;
     this.walk.k = 0;
     this.yaw = this.pitch = 0;
+    this.focusId = null; this.camFresh = true;
     this.room?.select(null); this.room?.hover(null);
     this.stations.forEach((st) => st.comp?.door?.open(0)); // the carpet falls closed behind us
     this.renderPass.scene = this.scene;
     // stand back where we were, outside
     this.camera.position.set(this.rig.x, CAM_Y, this.rig.z);
     await this.veil(0, 0.6);
+  }
+
+  private collectDrawn(root: THREE.Object3D) {
+    const objs: THREE.Object3D[] = [];
+    root.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints) objs.push(o); });
+    this.drawn.set(root, { objs, on: true, was: [] });
+  }
+  /** Draw a station (or passage) only while it can be seen: beyond the haze it costs nothing. */
+  private setDrawn(root: THREE.Object3D, on: boolean) {
+    const d = this.drawn.get(root);
+    if (!d || d.on === on) return;
+    d.on = on;
+    if (!on) { d.was = d.objs.filter((o) => o.visible); d.was.forEach((o) => (o.visible = false)); }
+    else { d.was.forEach((o) => (o.visible = true)); d.was = []; }
+  }
+  /** Watch the frame time; trade resolution for smoothness when the machine struggles. */
+  private adapt(dt: number) {
+    if (dt <= 0 || dt > 0.1) return;
+    this.ftime += (dt * 1000 - this.ftime) * 0.05;
+    this.prCheck += dt;
+    if (this.prCheck < 1.5) return;
+    this.prCheck = 0;
+    let pr = this.pr;
+    if (this.ftime > 24 && pr > 0.75) pr = Math.max(0.75, pr - 0.25);
+    else if (this.ftime < 13 && pr < this.prMax) pr = Math.min(this.prMax, pr + 0.25);
+    if (pr !== this.pr) { this.pr = pr; this.renderer.setPixelRatio(pr); this.composer.setPixelRatio(pr); this.resize(); }
   }
 
   private resize = () => {
@@ -473,11 +612,27 @@ export class Hero {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsed();
     const m = reducedMotion ? 0 : 1;
-    if (this.inside && this.room) { this.frameRoom(t, m); return; }
+    if (t > 4) this.adapt(dt);
+    if (this.inside && this.room) { this.frameRoom(t, m, dt); return; }
     if (this.camera.fov !== 30) { this.camera.fov = 30; this.camera.updateProjectionMatrix(); }
+    // the camp fire is the loading bar: it starts as a small flame and grows with every model that
+    // arrives, then on to its full size (one fire all along: the intro's set takes it over)
+    const lf = this.loaderFire;
+    if (lf) {
+      const target = this.loadK >= 1 ? 1 : 0.12 + 0.38 * Math.min(1, loaded / 7);
+      const sc = lf.group.scale.x + (target - lf.group.scale.x) * Math.min(1, dt * (reducedMotion ? 60 : 0.6));
+      lf.group.scale.setScalar(sc);
+      if (lf.group.parent === this.scene) { lf.update(t); lf.light.intensity *= sc; } // (until the camp takes it over)
+      if (sc > 0.999) { lf.group.scale.setScalar(1); this.loaderFire = null; }
+    }
+    // numerals shine up gradually with the loading (never faster than a slow breath)
+    const glowTo = reducedMotion ? 1 : Math.min(1, loaded / 18) * (this.loadK >= 1 ? 1 : 0.6);
+    this.glow += (glowTo - this.glow) * Math.min(1, dt * 0.7);
+    if (glowTo >= 1 && this.glow > 0.995) this.glow = 1;
     for (const s of this.stations) {
       // only animate what can be seen
       const dist = this.rig.z - s.z;
+      this.setDrawn(s.group, dist > -6 && dist < 30);
       if (dist > -2 && dist < 26) s.comp?.update(dt * m, t * m);
       if (s.burst && s.burst.value >= 0) s.burst.value += dt;
       if ((dist < -4 || dist > 40) && s !== this.stations[this.index]) this.rebury(s);
@@ -485,11 +640,21 @@ export class Hero {
       const far = 1 - THREE.MathUtils.smoothstep(dist, 13, 24);
       const near = THREE.MathUtils.smoothstep(dist, 1.5, 6);
       if (s.glyph) {
-        s.glyph.material.opacity = far * near;
+        // wake slowly at the current station (about 4 s); fall back to near-dark when left behind
+        const want = s === this.stations[this.index] ? 1 : 0;
+        s.shine = THREE.MathUtils.clamp((s.shine ?? 0) + (want ? dt / 4 : -dt / 2.5) * (reducedMotion ? 60 : 1), 0, 1);
+        const e = THREE.MathUtils.smootherstep(s.shine, 0, 1);
+        // dim while the desert loads; once everything is in, the full shine (both eased, never a jump)
+        s.glyph.material.opacity = far * near * (0.35 + 0.65 * this.glow) * (0.07 + 0.93 * e);
+        s.glyph.material.color.setScalar(0.4 + 0.58 * e * this.glow);  // the shine comes after it shows
         s.glyph.visible = s.glyph.material.opacity > 0.001;
       }
     }
-    this.passages.forEach((p) => p.update(dt * m, t * m));
+    this.passages.forEach((p) => {
+      const dist = this.rig.z - p.group.position.z;
+      this.setDrawn(p.group, dist > -16 && dist < 30);
+      p.update(dt * m, t * m);
+    });
     // Feed the light sources (numerals, fires) to the sand/dust shaders.
     let k = 0;
     const wp = new THREE.Vector3();
@@ -497,16 +662,17 @@ export class Hero {
       const vis = s.glyph ? s.glyph.material.opacity : 1;
       // (never toggle .visible on lights: that recompiles every shader and stutters)
       if (s.light && s.glyph) {
-        s.light.intensity = 4.5 * vis;
+        s.light.intensity = 4.8 * vis * vis * this.glow; // (its light on the sand comes last, softly)
         if (k < MAX_LIGHTS) this.lights.value[k++].set(...s.light.getWorldPosition(wp).toArray(), 0.55 * vis);
       }
       const fire = s.comp?.light;
       if (fire) {
-        const r = THREE.MathUtils.smoothstep(s.reveal.value, 0.3, 1);
+        const r = fire === lf?.light ? lf.group.scale.x : THREE.MathUtils.smoothstep(s.reveal.value, 0.3, 1);
         fire.intensity *= r;                       // the fire was set this frame by its own flicker
         if (k < MAX_LIGHTS) this.lights.value[k++].set(...fire.getWorldPosition(wp).toArray(), 0.07 * fire.intensity);
       }
     }
+    if (lf && lf.group.parent === this.scene && k < MAX_LIGHTS) { this.lights.value[k++].set(...lf.light.getWorldPosition(wp).toArray(), 0.07 * lf.light.intensity); }
     for (; k < MAX_LIGHTS; k++) this.lights.value[k].set(0, -100, 0, 0);
     this.caravan?.update(dt * m);
     this.marks.update(t);
@@ -522,7 +688,7 @@ export class Hero {
       const st = this.stations[this.index];
       const dp = door.pos.clone().applyMatrix4(st.group.matrixWorld);
       const e = this.walk.k;
-      const to = dp.clone().addScaledVector(door.dir, 0.35).setY(Math.min(1.45, door.pos.y + door.height * 0.15));
+      const to = dp.clone().addScaledVector(door.dir, 0.75).setY(Math.min(1.45, door.pos.y + door.height * 0.15));
       this.camera.position.lerpVectors(this.walkFrom.pos, to, e);
       this.camera.position.y += Math.abs(Math.sin(e * Math.PI * 5)) * 0.03 * (1 - e) * m;
       const inLook = dp.clone().addScaledVector(door.dir, -3).setY(to.y);
@@ -536,34 +702,47 @@ export class Hero {
   };
 
   /** Inside: seated across the low table; the table sits left of the task card (or above it on a phone). */
-  private frameRoom(t: number, m: number) {
+  private frameRoom(t: number, m: number, dt: number) {
     const r = this.room!;
-    r.update(t, 1 / 60);
+    r.update(t, dt || 1 / 60);
     if (this.camera.fov !== 44) { this.camera.fov = 44; this.camera.updateProjectionMatrix(); } // a wider eye for a room
     const k = this.settle.k;
     const portrait = this.camera.aspect < 1;
-    const seat = r.seat.clone();
-    if (portrait) seat.set(0, 1.45, 2.4);
+    // where the camera wants to be: on the cushion across the table, or close over a dish
+    const pos = r.seat.clone(), look = r.table.clone();
+    if (portrait) pos.set(0, 1.45, 2.4);
+    const dish = this.focusId ? r.dishPos(this.focusId) : null;
+    if (dish) {
+      pos.copy(dish).add(new THREE.Vector3(0.05, this.focusId === 'food-coffee' ? 0.6 : 0.48, this.focusId === 'food-coffee' ? 0.85 : 0.62));
+      look.copy(dish).setY(dish.y + 0.04);
+    }
     // stepping in: from the doorway behind, down onto the cushion
-    seat.z += (1 - k) * 1.4; seat.y += (1 - k) * 0.35;
-    seat.x += this.mouse.x * 0.18 * m + Math.sin(t * 0.21) * 0.02 * m;
-    seat.y += -this.mouse.y * 0.08 * m + Math.sin(t * 0.33) * 0.012 * m;
+    if (!dish) { pos.z += (1 - k) * 1.4; pos.y += (1 - k) * 0.35; }
+    // the thing looked at sits in the left part of the screen, beside the text (or above it on a phone)
+    const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * pos.distanceTo(look);
+    if (portrait || r.layout === 'bottom') look.y -= half * (portrait ? 0.5 : 0.42);
+    else look.x += half * this.camera.aspect * (dish ? 0.46 : 0.42) * (r.layout === 'left' ? -1 : 1);
+    // glide (a close-up is reached smoothly, and the way back too)
+    if (this.camFresh || k < 1) { this.camPos.copy(pos); this.camLook.copy(look); this.camFresh = k >= 1 ? false : this.camFresh; }
+    else {
+      const a = 1 - Math.exp(-(dt || 1 / 60) * 2.6);
+      this.camPos.lerp(pos, a); this.camLook.lerp(look, a);
+    }
+    const seat = this.camPos.clone();
+    seat.x += this.mouse.x * (dish ? 0.06 : 0.18) * m + Math.sin(t * 0.21) * 0.02 * m;
+    seat.y += -this.mouse.y * (dish ? 0.03 : 0.08) * m + Math.sin(t * 0.33) * 0.012 * m;
     this.camera.position.copy(seat);
-    // aim to the right of the table, so it sits in the left part of the screen beside the card
-    const dist = seat.distanceTo(r.table);
-    const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * dist;
-    const look = r.table.clone();
-    if (portrait) look.y -= half * 0.5; // phone: the table in the top part, the card below
-    else look.x += half * this.camera.aspect * 0.42;
+    const view = this.camLook.clone();
     // turn the head (drag): rotate the view direction around the seat
     if (this.yaw || this.pitch) {
-      const d = look.sub(seat);
+      const d = view.sub(seat);
       const len = d.length();
       const yaw0 = Math.atan2(d.x, -d.z), pitch0 = Math.asin(d.y / len);
-      const yw = yaw0 + this.yaw, pt = THREE.MathUtils.clamp(pitch0 + this.pitch, -1.2, 1.2);
-      look.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)).multiplyScalar(len).add(seat);
+      // looking away from the table the head comes up to level, so the door and windows are in view
+      const yw = yaw0 + this.yaw, pt = THREE.MathUtils.clamp(pitch0 * (Math.cos(this.yaw) + 1) / 2 + 0.06 * (1 - Math.cos(this.yaw)) + this.pitch, -1.2, 1.2);
+      view.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)).multiplyScalar(len).add(seat);
     }
-    this.camera.lookAt(look);
+    this.camera.lookAt(view);
     this.composer.render();
     this.raf = requestAnimationFrame(this.frame);
   }
