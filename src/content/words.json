@@ -1,0 +1,3644 @@
+{
+  "_about": "Every Arabic string is copied from the class review sheets in this folder. Edit freely; run `npm run check-arabic` after changes.",
+  "sources": {
+    "L12a": "101 Review Sheet 1 - Lesson 1&2.pdf",
+    "L12b": "Review Sheet 2-Al-kitaab1-LL 1 & 2.pdf.pdf",
+    "L34a": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+    "L34b": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+    "G34": "Arabic 101 Grammar summary lesson 3-4.pdf"
+  },
+  "words": [
+    {
+      "id": "food-coffee",
+      "arabic": "القهوة العربية",
+      "english": "Arabic coffee",
+      "transliteration": null,
+      "category": "food",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-coffee.svg",
+      "audio": "audio/food-coffee.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "القهوة العربية طيبة."
+      }
+    },
+    {
+      "id": "food-sweets",
+      "arabic": "الحلويات",
+      "english": "the sweets / desserts",
+      "transliteration": null,
+      "category": "food",
+      "gender": "f",
+      "number": "pl",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-sweets.svg",
+      "audio": "audio/food-sweets.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "تأكل خالتي الحلويات كل يوم."
+      }
+    },
+    {
+      "id": "food-fruit",
+      "arabic": "الفواكه",
+      "english": "the fruit",
+      "transliteration": null,
+      "category": "food",
+      "number": "pl",
+      "inGame": true,
+      "gender": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-fruit.svg",
+      "audio": "audio/food-fruit.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "food-mango-juice",
+      "arabic": "عصير مانجو",
+      "english": "mango juice",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-mango-juice.svg",
+      "audio": "audio/food-mango-juice.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أذهب مع أصدقائي إلى المطعم و ___ عصير مانجو"
+      }
+    },
+    {
+      "id": "food-fish",
+      "arabic": "السمك",
+      "english": "the fish",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-fish.svg",
+      "audio": "audio/food-fish.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "food-meat",
+      "arabic": "اللحم",
+      "english": "the meat",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-meat.svg",
+      "audio": "audio/food-meat.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "food-chicken",
+      "arabic": "الدجاج",
+      "english": "the chicken",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-chicken.svg",
+      "audio": "audio/food-chicken.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "جدي يحب ___ الدجاج مع قليل من الخضار"
+      }
+    },
+    {
+      "id": "food-vegetables",
+      "arabic": "الخضار",
+      "english": "the vegetables",
+      "transliteration": null,
+      "category": "food",
+      "number": "pl",
+      "inGame": true,
+      "gender": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-vegetables.svg",
+      "audio": "audio/food-vegetables.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "مع قليل من الخضار."
+      }
+    },
+    {
+      "id": "food-soup",
+      "arabic": "شوربة",
+      "english": "soup",
+      "transliteration": null,
+      "category": "food",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-soup.svg",
+      "audio": "audio/food-soup.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "food-salad",
+      "arabic": "سلطة",
+      "english": "salad",
+      "transliteration": null,
+      "category": "food",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-salad.svg",
+      "audio": "audio/food-salad.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "عمي يأكل سلطة"
+      }
+    },
+    {
+      "id": "food-hummus",
+      "arabic": "الحمص",
+      "english": "the hummus",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-hummus.svg",
+      "audio": "audio/food-hummus.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الحمص والتبولة هناك."
+      }
+    },
+    {
+      "id": "food-tabbouleh",
+      "arabic": "التبولة",
+      "english": "the tabbouleh",
+      "transliteration": null,
+      "category": "food",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/food-tabbouleh.svg",
+      "audio": "audio/food-tabbouleh.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الحمص والتبولة هناك."
+      }
+    },
+    {
+      "id": "food-vegetarian",
+      "arabic": "نباتياً",
+      "english": "vegetarian (as written: ليس نباتياً)",
+      "transliteration": null,
+      "category": "food",
+      "gender": "m",
+      "number": "sg",
+      "note": "Appears only with the -an ending (accusative after ليس).",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/food-vegetarian.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "ابن عمي ليس نباتياً"
+      }
+    },
+    {
+      "id": "place-restaurant",
+      "arabic": "المطعم",
+      "english": "the restaurant",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/place-restaurant.svg",
+      "audio": "audio/place-restaurant.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أذهب مع أصدقائي إلى المطعم"
+      }
+    },
+    {
+      "id": "adj-tasty-f",
+      "arabic": "طيبة",
+      "english": "good / tasty (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "note": "Only the feminine form is in your sheets.",
+      "pair": null,
+      "plural": null,
+      "image": "images/adj-tasty-f.svg",
+      "audio": "audio/adj-tasty-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "القهوة العربية طيبة."
+      }
+    },
+    {
+      "id": "adj-excellent",
+      "arabic": "ممتاز",
+      "english": "excellent (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/adj-excellent.svg",
+      "audio": "audio/adj-excellent.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "___ عربي ممتاز"
+      }
+    },
+    {
+      "id": "adj-excellent-pl",
+      "arabic": "ممتازين",
+      "english": "excellent (m. pl.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-excellent-pl.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "___ في جامعة تكساس ممتازين!"
+      }
+    },
+    {
+      "id": "adj-many-f",
+      "arabic": "كثيرة",
+      "english": "many / a lot (f. / non-human pl.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/adj-many-f.svg",
+      "audio": "audio/adj-many-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "عندي واجبات كثيرة"
+      }
+    },
+    {
+      "id": "adj-many-pl",
+      "arabic": "كثيرون",
+      "english": "many (m. pl.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-many-pl.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "وأنا عندي ___ كثيرون في لبنان."
+      }
+    },
+    {
+      "id": "adv-a-lot",
+      "arabic": "كثيراً",
+      "english": "a lot (adverb)",
+      "transliteration": null,
+      "category": "describe",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/adv-a-lot.svg",
+      "audio": "audio/adv-a-lot.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "ويحب ___ كثيراً."
+      }
+    },
+    {
+      "id": "adj-little",
+      "arabic": "قليل من",
+      "english": "a little (of)",
+      "transliteration": null,
+      "category": "describe",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/adj-little.svg",
+      "audio": "audio/adj-little.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الدجاج مع قليل من الخضار"
+      }
+    },
+    {
+      "id": "adj-good",
+      "arabic": "جَيِّد",
+      "english": "good (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-good.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "أُسْتاذي جَيِّد جِدّاً"
+      }
+    },
+    {
+      "id": "adv-very",
+      "arabic": "جِدّاً",
+      "english": "very",
+      "transliteration": null,
+      "category": "describe",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adv-very.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "أُسْتاذي جَيِّد جِدّاً"
+      }
+    },
+    {
+      "id": "adj-difficult",
+      "arabic": "صَعب",
+      "english": "difficult (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-difficult.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "صَفُّ الكيمياء صَعب"
+      }
+    },
+    {
+      "id": "adj-small-m",
+      "arabic": "صَغير",
+      "english": "small (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": "adj-small-f",
+      "inGame": true,
+      "plural": null,
+      "image": "images/adj-small-m.svg",
+      "audio": "audio/adj-small-m.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "أَخي صَغير"
+      }
+    },
+    {
+      "id": "adj-small-f",
+      "arabic": "صَغيرة",
+      "english": "small (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": "adj-small-m",
+      "inGame": true,
+      "plural": null,
+      "image": "images/adj-small-f.svg",
+      "audio": "audio/adj-small-f.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "غُرْفة صَغيرة"
+      }
+    },
+    {
+      "id": "adj-big-f",
+      "arabic": "كبيرة",
+      "english": "big (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "note": "Only the feminine form is in your sheets.",
+      "pair": null,
+      "plural": null,
+      "image": "images/adj-big-f.svg",
+      "audio": "audio/adj-big-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "مدينة الرياض كبيرة"
+      }
+    },
+    {
+      "id": "adj-near-f",
+      "arabic": "قريبة",
+      "english": "near / close (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-near-f.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "غُرْفة صَغيرة وَقريبة من الجامِعة"
+      }
+    },
+    {
+      "id": "adj-old-f",
+      "arabic": "قديمة",
+      "english": "old (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-old-f.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "جامعة قديمة"
+      }
+    },
+    {
+      "id": "adj-new-f",
+      "arabic": "الجديدة",
+      "english": "the new (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-new-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الكلمات الجديدة"
+      }
+    },
+    {
+      "id": "adj-wide-f",
+      "arabic": "واسعة",
+      "english": "wide / spacious (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-wide-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "وفيها ___ واسعة"
+      }
+    },
+    {
+      "id": "adj-happy",
+      "arabic": "سعيد",
+      "english": "happy (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-happy.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "هل أنتَ سعيد؟"
+      }
+    },
+    {
+      "id": "adj-upset",
+      "arabic": "زعلان",
+      "english": "upset (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-upset.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "لا، أنا زعلان."
+      }
+    },
+    {
+      "id": "adj-tired",
+      "arabic": "تعبان",
+      "english": "tired (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-tired.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "هو تعبان."
+      }
+    },
+    {
+      "id": "adj-busy-m",
+      "arabic": "مَشغول",
+      "english": "busy (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": "adj-busy-f",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-busy-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "adj-busy-f",
+      "arabic": "مشغولة",
+      "english": "busy (f.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "f",
+      "number": "sg",
+      "pair": "adj-busy-m",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-busy-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "adj-stranger",
+      "arabic": "غريب",
+      "english": "stranger / foreign (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-stranger.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "adj-married",
+      "arabic": "متزوّج",
+      "english": "married (m.)",
+      "transliteration": null,
+      "category": "describe",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/adj-married.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "nis-arab-m",
+      "arabic": "عربيّ",
+      "english": "Arab / Arabic (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": "nis-arab-f",
+      "plural": "pl-arab",
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-arab-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-arab-m-plain",
+      "arabic": "عربي",
+      "english": "Arab / Arabic (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": "nis-arab-f",
+      "inGame": true,
+      "plural": null,
+      "image": "images/nis-arab-m-plain.svg",
+      "audio": "audio/nis-arab-m-plain.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "___ عربي ممتاز"
+      }
+    },
+    {
+      "id": "nis-arab-f",
+      "arabic": "عربية",
+      "english": "Arab / Arabic (f.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "sg",
+      "pair": "nis-arab-m-plain",
+      "inGame": true,
+      "plural": null,
+      "image": "images/nis-arab-f.svg",
+      "audio": "audio/nis-arab-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-arab-f-def",
+      "arabic": "العربية",
+      "english": "the Arab / Arabic (f., with al-)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/nis-arab-f-def.svg",
+      "audio": "audio/nis-arab-f-def.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "القهوة العربية طيبة."
+      }
+    },
+    {
+      "id": "nis-arab-fpl",
+      "arabic": "عربيات",
+      "english": "Arab (f. pl.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-arab-fpl.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-emirati",
+      "arabic": "إماراتي",
+      "english": "Emirati (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/nis-emirati.svg",
+      "audio": "audio/nis-emirati.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 4,
+        "context": "أنت إماراتي؟"
+      }
+    },
+    {
+      "id": "nis-lebanese-m",
+      "arabic": "لبناني",
+      "english": "Lebanese (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": "nis-lebanese-f",
+      "inGame": true,
+      "plural": null,
+      "image": "images/nis-lebanese-m.svg",
+      "audio": "audio/nis-lebanese-m.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "والدي لبناني"
+      }
+    },
+    {
+      "id": "nis-lebanese-f",
+      "arabic": "لبنانية",
+      "english": "Lebanese (f.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "sg",
+      "pair": "nis-lebanese-m",
+      "inGame": true,
+      "plural": null,
+      "image": "images/nis-lebanese-f.svg",
+      "audio": "audio/nis-lebanese-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "صاحبة لبنانية"
+      }
+    },
+    {
+      "id": "nis-syrian",
+      "arabic": "سوري",
+      "english": "Syrian (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-syrian.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 4,
+        "context": "لا، أنا سوري."
+      }
+    },
+    {
+      "id": "nis-egyptian-m",
+      "arabic": "مِصري",
+      "english": "Egyptian (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": "nis-egyptian-f",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-egyptian-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-egyptian-f",
+      "arabic": "مصرية",
+      "english": "Egyptian (f.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "sg",
+      "pair": "nis-egyptian-m",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-egyptian-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-sudanese-m",
+      "arabic": "سوداني",
+      "english": "Sudanese (m.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "m",
+      "number": "sg",
+      "pair": "nis-sudanese-f",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-sudanese-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "nis-sudanese-f",
+      "arabic": "سودانية",
+      "english": "Sudanese (f.)",
+      "transliteration": null,
+      "category": "nationality",
+      "gender": "f",
+      "number": "sg",
+      "pair": "nis-sudanese-m",
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/nis-sudanese-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "fam-family",
+      "arabic": "أسرة",
+      "english": "family",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-families",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-family.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أسرة عمي"
+      }
+    },
+    {
+      "id": "fam-my-family",
+      "arabic": "أسرتي",
+      "english": "my family",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-family.svg",
+      "audio": "audio/fam-my-family.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "أذهب إليه مع أسرتي دائماً"
+      }
+    },
+    {
+      "id": "fam-uncle-pat",
+      "arabic": "عمّ",
+      "english": "uncle (father's brother)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-uncle-pat.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "exercise 4 (idafa)"
+      }
+    },
+    {
+      "id": "fam-my-uncle",
+      "arabic": "عمي",
+      "english": "my uncle (paternal)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-uncle.svg",
+      "audio": "audio/fam-my-uncle.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "عمي يأكل سلطة"
+      }
+    },
+    {
+      "id": "fam-my-cousin",
+      "arabic": "ابن عمي",
+      "english": "my cousin (son of my paternal uncle)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-cousin.svg",
+      "audio": "audio/fam-my-cousin.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "ابن عمي ليس نباتياً"
+      }
+    },
+    {
+      "id": "fam-my-aunt-mat",
+      "arabic": "خالتي",
+      "english": "my aunt (maternal)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-aunt-mat.svg",
+      "audio": "audio/fam-my-aunt-mat.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "تأكل خالتي الحلويات كل يوم."
+      }
+    },
+    {
+      "id": "fam-uncle-mat",
+      "arabic": "خال",
+      "english": "uncle (mother's brother)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-uncles-mat",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-uncle-mat.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "fam-my-grandpa",
+      "arabic": "جدي",
+      "english": "my grandfather",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-grandpa.svg",
+      "audio": "audio/fam-my-grandpa.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "لكن جدي يحب"
+      }
+    },
+    {
+      "id": "fam-my-friends",
+      "arabic": "أصدقائي",
+      "english": "my friends",
+      "transliteration": null,
+      "category": "people",
+      "number": "pl",
+      "inGame": true,
+      "gender": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-friends.svg",
+      "audio": "audio/fam-my-friends.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أذهب مع أصدقائي إلى المطعم"
+      }
+    },
+    {
+      "id": "fam-my-friend",
+      "arabic": "صديقي",
+      "english": "my friend (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-my-friend.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "fam-my-neighbor",
+      "arabic": "جاري",
+      "english": "my neighbour (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-my-neighbor.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "جاري سالم"
+      }
+    },
+    {
+      "id": "fam-my-brother",
+      "arabic": "أَخي",
+      "english": "my brother",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-brother.svg",
+      "audio": "audio/fam-my-brother.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "أَخي صَغير"
+      }
+    },
+    {
+      "id": "fam-my-sister",
+      "arabic": "أختي",
+      "english": "my sister",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/fam-my-sister.svg",
+      "audio": "audio/fam-my-sister.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أنتم تحبون أختي"
+      }
+    },
+    {
+      "id": "fam-my-father",
+      "arabic": "والِدي",
+      "english": "my father",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-my-father.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "والِدي يَعْمَل في بَنْك"
+      }
+    },
+    {
+      "id": "fam-my-mother",
+      "arabic": "والِدَتي",
+      "english": "my mother",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-my-mother.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "والِدي ووالِدَتي في سوريا"
+      }
+    },
+    {
+      "id": "fam-son",
+      "arabic": "ابن",
+      "english": "son",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-son.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "وله ابن وبنت."
+      }
+    },
+    {
+      "id": "fam-wife",
+      "arabic": "زوجة",
+      "english": "wife",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fam-wife.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "زوجة عمي اسمها مريم"
+      }
+    },
+    {
+      "id": "place-our-area",
+      "arabic": "منطقتنا",
+      "english": "our area / neighbourhood",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "inGame": true,
+      "pair": null,
+      "plural": null,
+      "image": "images/place-our-area.svg",
+      "audio": "audio/place-our-area.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "في منطقتنا ___ عربي ممتاز"
+      }
+    },
+    {
+      "id": "place-there",
+      "arabic": "هناك",
+      "english": "there",
+      "transliteration": null,
+      "category": "place",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/place-there.svg",
+      "audio": "audio/place-there.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الحمص والتبولة هناك."
+      }
+    },
+    {
+      "id": "place-abu-dhabi",
+      "arabic": "أبوظبي",
+      "english": "Abu Dhabi",
+      "transliteration": null,
+      "category": "place",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/place-abu-dhabi.svg",
+      "audio": "audio/place-abu-dhabi.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "نسكن في أبوظبي."
+      }
+    },
+    {
+      "id": "place-home",
+      "arabic": "بَيت",
+      "english": "house / home",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-houses",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-home.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-my-home",
+      "arabic": "بيتي",
+      "english": "my home",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-my-home.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 4,
+        "context": "بيتي my home"
+      }
+    },
+    {
+      "id": "place-university",
+      "arabic": "جامعة",
+      "english": "university",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-universities",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-university.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-library",
+      "arabic": "مكتبة",
+      "english": "library / bookshop",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-libraries",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-library.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-office",
+      "arabic": "مَكْتَب",
+      "english": "office / desk",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-office.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "في الغُرْفة عِنْدي مَكْتَب"
+      }
+    },
+    {
+      "id": "place-room",
+      "arabic": "غرفة",
+      "english": "room",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-rooms",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-room.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-bank",
+      "arabic": "بَنْك",
+      "english": "bank",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-banks",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-bank.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-city",
+      "arabic": "مَدينة",
+      "english": "city",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-cities",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-city.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "place-school",
+      "arabic": "المدرسة",
+      "english": "the school",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-school.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "word table (exercise 1)"
+      }
+    },
+    {
+      "id": "place-college",
+      "arabic": "كلية",
+      "english": "college / faculty",
+      "transliteration": null,
+      "category": "place",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-college.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "exercise 4 (idafa)"
+      }
+    },
+    {
+      "id": "place-class",
+      "arabic": "صَفّ",
+      "english": "class",
+      "transliteration": null,
+      "category": "place",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-classes",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/place-class.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-book",
+      "arabic": "كِتاب",
+      "english": "book",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-books",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-book.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-door",
+      "arabic": "باب",
+      "english": "door",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-doors",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-door.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-table",
+      "arabic": "طاولة",
+      "english": "table",
+      "transliteration": null,
+      "category": "object",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-table.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "( غرفة ، شباك ، طاولة)"
+      }
+    },
+    {
+      "id": "obj-window",
+      "arabic": "شباك",
+      "english": "window",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-window.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "( غرفة ، شباك ، طاولة)"
+      }
+    },
+    {
+      "id": "obj-photo",
+      "arabic": "صورة",
+      "english": "picture / photo",
+      "transliteration": null,
+      "category": "object",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-photo.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "هذه صورة خالي حسين"
+      }
+    },
+    {
+      "id": "obj-thing",
+      "arabic": "شَيء",
+      "english": "thing",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-things",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-thing.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-name",
+      "arabic": "اسم",
+      "english": "name",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-names",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-name.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-news",
+      "arabic": "خَبَر",
+      "english": "piece of news",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-news",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-news.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-work",
+      "arabic": "عَمَل",
+      "english": "work",
+      "transliteration": null,
+      "category": "object",
+      "gender": "m",
+      "number": "sg",
+      "plural": "pl-works",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-work.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "obj-year",
+      "arabic": "سنة",
+      "english": "year",
+      "transliteration": null,
+      "category": "time",
+      "gender": "f",
+      "number": "sg",
+      "plural": "pl-years",
+      "pair": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/obj-year.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "v-eats-he",
+      "arabic": "يأكل",
+      "english": "he eats",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "m",
+      "pair": "v-eats-she",
+      "inGame": true,
+      "number": null,
+      "plural": null,
+      "image": "images/v-eats-he.svg",
+      "audio": "audio/v-eats-he.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "عمي يأكل سلطة"
+      }
+    },
+    {
+      "id": "v-eats-she",
+      "arabic": "تأكل",
+      "english": "she eats",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "f",
+      "pair": "v-eats-he",
+      "inGame": true,
+      "number": null,
+      "plural": null,
+      "image": "images/v-eats-she.svg",
+      "audio": "audio/v-eats-she.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "تأكل خالتي الحلويات كل يوم."
+      }
+    },
+    {
+      "id": "v-loves-he",
+      "arabic": "يحب",
+      "english": "he loves / likes",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "m",
+      "inGame": true,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/v-loves-he.svg",
+      "audio": "audio/v-loves-he.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "ويحب ___ كثيراً"
+      }
+    },
+    {
+      "id": "v-love-i",
+      "arabic": "أحب",
+      "english": "I love / like",
+      "transliteration": null,
+      "category": "verb",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/v-love-i.svg",
+      "audio": "audio/v-love-i.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "(أحب)"
+      }
+    },
+    {
+      "id": "v-love-you-pl",
+      "arabic": "تحبون",
+      "english": "you (pl.) love",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-love-you-pl.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أنتم تحبون أختي"
+      }
+    },
+    {
+      "id": "v-go-i",
+      "arabic": "أذهب",
+      "english": "I go",
+      "transliteration": null,
+      "category": "verb",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/v-go-i.svg",
+      "audio": "audio/v-go-i.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أذهب مع أصدقائي إلى المطعم"
+      }
+    },
+    {
+      "id": "v-talk-we",
+      "arabic": "نتكلم",
+      "english": "we talk",
+      "transliteration": null,
+      "category": "verb",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/v-talk-we.svg",
+      "audio": "audio/v-talk-we.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "ونتكلم عن الجامعة والأخبار"
+      }
+    },
+    {
+      "id": "v-talk-he",
+      "arabic": "يتكلم",
+      "english": "he talks / speaks",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-talk-he.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "(يتكلم)"
+      }
+    },
+    {
+      "id": "v-study-i",
+      "arabic": "أدرس",
+      "english": "I study",
+      "transliteration": null,
+      "category": "verb",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/v-study-i.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "و أدرس فيها علم"
+      }
+    },
+    {
+      "id": "v-live-i",
+      "arabic": "أَسْكُن",
+      "english": "I live",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-live-i.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "أَسْكُن في غُرْفة صَغيرة"
+      }
+    },
+    {
+      "id": "v-live-we",
+      "arabic": "نسكن",
+      "english": "we live",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-live-we.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "نسكن في أبوظبي."
+      }
+    },
+    {
+      "id": "v-works-he",
+      "arabic": "يَعْمَل",
+      "english": "he works",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "m",
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-works-he.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "والِدي يَعْمَل في بَنْك"
+      }
+    },
+    {
+      "id": "v-works-she",
+      "arabic": "تعمل",
+      "english": "she works",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "f",
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-works-she.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "والدتي تعمل في الجامعة."
+      }
+    },
+    {
+      "id": "v-reads-she",
+      "arabic": "تقرأ",
+      "english": "she reads",
+      "transliteration": null,
+      "category": "verb",
+      "gender": "f",
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-reads-she.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "تقرأ اختي الكتاب."
+      }
+    },
+    {
+      "id": "v-remember-we",
+      "arabic": "نتذكر",
+      "english": "we remember",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-remember-we.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "نحن نتذكر"
+      }
+    },
+    {
+      "id": "v-listen-you-pl",
+      "arabic": "تستمعون",
+      "english": "you (pl.) listen",
+      "transliteration": null,
+      "category": "verb",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/v-listen-you-pl.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "تستمعون إلى أخبار الجزيرة كل يوم."
+      }
+    },
+    {
+      "id": "t-every-day",
+      "arabic": "كل يوم",
+      "english": "every day",
+      "transliteration": null,
+      "category": "time",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/t-every-day.svg",
+      "audio": "audio/t-every-day.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3,
+        "context": "تأكل خالتي الحلويات كل يوم."
+      }
+    },
+    {
+      "id": "t-always",
+      "arabic": "دائماً",
+      "english": "always",
+      "transliteration": null,
+      "category": "time",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/t-always.svg",
+      "audio": "audio/t-always.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "أذهب إليه مع أسرتي دائماً"
+      }
+    },
+    {
+      "id": "t-evening",
+      "arabic": "في المساء",
+      "english": "in the evening",
+      "transliteration": null,
+      "category": "time",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/t-evening.svg",
+      "audio": "audio/t-evening.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "في المساء ، أذهب مع أصدقائي إلى المطعم"
+      }
+    },
+    {
+      "id": "t-every-year",
+      "arabic": "كل سنة",
+      "english": "every year",
+      "transliteration": null,
+      "category": "time",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/t-every-year.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أسرتي إلى سوريا كل سنة."
+      }
+    },
+    {
+      "id": "t-now",
+      "arabic": "الآن",
+      "english": "now",
+      "transliteration": null,
+      "category": "time",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/t-now.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "الآن وعنده ثلاثة"
+      }
+    },
+    {
+      "id": "t-today",
+      "arabic": "اليوم",
+      "english": "today",
+      "transliteration": null,
+      "category": "time",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/t-today.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "عندي ٣ ___ اليوم"
+      }
+    },
+    {
+      "id": "fn-and",
+      "arabic": "و",
+      "english": "and",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-and.svg",
+      "audio": "audio/fn-and.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "الحمص والتبولة"
+      }
+    },
+    {
+      "id": "fn-with",
+      "arabic": "مع",
+      "english": "with",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-with.svg",
+      "audio": "audio/fn-with.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "مع أسرتي"
+      }
+    },
+    {
+      "id": "fn-in",
+      "arabic": "في",
+      "english": "in / at",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-in.svg",
+      "audio": "audio/fn-in.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "في منطقتنا"
+      }
+    },
+    {
+      "id": "fn-to",
+      "arabic": "إلى",
+      "english": "to",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-to.svg",
+      "audio": "audio/fn-to.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "إلى المطعم"
+      }
+    },
+    {
+      "id": "fn-from",
+      "arabic": "من",
+      "english": "from",
+      "transliteration": null,
+      "category": "function",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fn-from.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "من مَدينة دِمَشْق"
+      }
+    },
+    {
+      "id": "fn-but",
+      "arabic": "لكن",
+      "english": "but",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-but.svg",
+      "audio": "audio/fn-but.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1,
+        "context": "لكن جدي يحب"
+      }
+    },
+    {
+      "id": "fn-this-f",
+      "arabic": "هذه",
+      "english": "this (f.)",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-this-f.svg",
+      "audio": "audio/fn-this-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "هذه صورة خالي حسين"
+      }
+    },
+    {
+      "id": "fn-not",
+      "arabic": "ليس",
+      "english": "is not",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-not.svg",
+      "audio": "audio/fn-not.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 4,
+        "context": "ليس عندي"
+      }
+    },
+    {
+      "id": "fn-i-have",
+      "arabic": "عِندي",
+      "english": "I have",
+      "transliteration": null,
+      "category": "function",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/fn-i-have.svg",
+      "audio": "audio/fn-i-have.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 4,
+        "context": "verb to have table"
+      }
+    },
+    {
+      "id": "fn-no",
+      "arabic": "لا",
+      "english": "no / not",
+      "transliteration": null,
+      "category": "function",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/fn-no.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "لا، أنا زعلان."
+      }
+    },
+    {
+      "id": "q-yes-no",
+      "arabic": "هل",
+      "english": "(yes/no question word)",
+      "transliteration": null,
+      "category": "question",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/q-yes-no.svg",
+      "audio": "audio/q-yes-no.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "هل أنتَ سعيد؟"
+      }
+    },
+    {
+      "id": "q-where",
+      "arabic": "أين",
+      "english": "where",
+      "transliteration": null,
+      "category": "question",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/q-where.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "أين يعمل الأستاذ ناصر؟"
+      }
+    },
+    {
+      "id": "q-what",
+      "arabic": "ماذا",
+      "english": "what (with verbs)",
+      "transliteration": null,
+      "category": "question",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/q-what.svg",
+      "audio": "audio/q-what.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 1,
+        "context": "ماذا في غُرفة طارِق؟"
+      }
+    },
+    {
+      "id": "q-who",
+      "arabic": "مَن",
+      "english": "who",
+      "transliteration": null,
+      "category": "question",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/q-who.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "مَن هذه الإمرأة؟"
+      }
+    },
+    {
+      "id": "q-from-where",
+      "arabic": "من أين",
+      "english": "from where",
+      "transliteration": null,
+      "category": "question",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/q-from-where.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "من أين الأستاذة سميرة؟"
+      }
+    },
+    {
+      "id": "pr-i",
+      "arabic": "أنا",
+      "english": "I",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/pr-i.svg",
+      "audio": "audio/pr-i.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "لا، أنا زعلان."
+      }
+    },
+    {
+      "id": "pr-you-m",
+      "arabic": "أنتَ",
+      "english": "you (m.)",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/pr-you-m.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 2,
+        "context": "هل أنتَ سعيد؟"
+      }
+    },
+    {
+      "id": "pr-you-f",
+      "arabic": "أنتِ",
+      "english": "you (f.)",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/pr-you-f.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "نحن نتذكر (أنتِ)"
+      }
+    },
+    {
+      "id": "pr-he",
+      "arabic": "هو",
+      "english": "he",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/pr-he.svg",
+      "audio": "audio/pr-he.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "هو تعبان."
+      }
+    },
+    {
+      "id": "pr-she",
+      "arabic": "هي",
+      "english": "she",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": true,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": "images/pr-she.svg",
+      "audio": "audio/pr-she.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 2 - For Quiz 3 in LL. 3&4.pdf",
+        "page": 1,
+        "context": "وهي أيضا أستاذة"
+      }
+    },
+    {
+      "id": "pr-we",
+      "arabic": "نحن",
+      "english": "we",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/pr-we.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "نحن نتذكر"
+      }
+    },
+    {
+      "id": "pr-you-pl",
+      "arabic": "أنتم",
+      "english": "you (pl.)",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/pr-you-pl.mp3",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2,
+        "context": "أنتم تحبون أختي"
+      }
+    },
+    {
+      "id": "pr-they",
+      "arabic": "هم",
+      "english": "they",
+      "transliteration": null,
+      "category": "pronoun",
+      "inGame": false,
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "image": null,
+      "audio": "audio/pr-they.mp3",
+      "source": {
+        "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+        "page": 3,
+        "context": "من هم؟"
+      }
+    },
+    {
+      "id": "term-nominal",
+      "arabic": "الجملة الاسمية",
+      "english": "nominal sentence",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-nominal.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-verbal",
+      "arabic": "الجملة الفعلية",
+      "english": "verbal sentence",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-verbal.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-mubtada",
+      "arabic": "المبتدأ",
+      "english": "subject of a nominal sentence",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-mubtada.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-khabar",
+      "arabic": "الخبر",
+      "english": "predicate",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-khabar.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-fil",
+      "arabic": "الفعل",
+      "english": "the verb",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-fil.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-fail",
+      "arabic": "الفاعل",
+      "english": "the doer of the verb",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-fail.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-mafool",
+      "arabic": "المفعول به",
+      "english": "the direct object",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-mafool.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-idafa",
+      "arabic": "الإضافة",
+      "english": "construct phrase (idafa)",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-idafa.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "term-plural",
+      "arabic": "الجمع",
+      "english": "the plural",
+      "transliteration": null,
+      "category": "grammar-term",
+      "gender": null,
+      "number": null,
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/term-plural.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "grammar summary heading"
+      }
+    },
+    {
+      "id": "pl-arab",
+      "arabic": "عَرَب",
+      "english": "Arabs",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-arab.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-uncles-mat",
+      "arabic": "أخوال",
+      "english": "maternal uncles",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-uncles-mat.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-houses",
+      "arabic": "بُيوت",
+      "english": "houses",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-houses.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-universities",
+      "arabic": "جامعات",
+      "english": "universities",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-universities.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-libraries",
+      "arabic": "مكتبات",
+      "english": "libraries",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-libraries.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-rooms",
+      "arabic": "غُرف",
+      "english": "rooms",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-rooms.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-banks",
+      "arabic": "بُنوك",
+      "english": "banks",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-banks.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-cities",
+      "arabic": "مُدُن",
+      "english": "cities",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-cities.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-classes",
+      "arabic": "صُفوف",
+      "english": "classes",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-classes.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-books",
+      "arabic": "كُتُب",
+      "english": "books",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-books.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-doors",
+      "arabic": "أبواب",
+      "english": "doors",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-doors.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-things",
+      "arabic": "أشياء",
+      "english": "things",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-things.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-names",
+      "arabic": "أسماء",
+      "english": "names",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-names.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-news",
+      "arabic": "أخبار",
+      "english": "news",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-news.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-works",
+      "arabic": "أعمال",
+      "english": "works",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-works.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-years",
+      "arabic": "سنوات",
+      "english": "years",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-years.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "pl-families",
+      "arabic": "أُسر",
+      "english": "families",
+      "transliteration": null,
+      "category": "plural",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/pl-families.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-student-m",
+      "arabic": "طالِب",
+      "english": "student (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-student-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-students-m",
+      "arabic": "طلّاب",
+      "english": "students (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-students-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-student-f",
+      "arabic": "طالبة",
+      "english": "student (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-student-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-students-f",
+      "arabic": "طالبات",
+      "english": "students (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-students-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-friend-m",
+      "arabic": "صاحِب",
+      "english": "friend (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-friend-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-friends-m",
+      "arabic": "أصْحاب",
+      "english": "friends (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-friends-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-friend-f",
+      "arabic": "صاحبة",
+      "english": "friend (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-friend-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-friends-f",
+      "arabic": "صاحبات",
+      "english": "friends (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-friends-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-boy",
+      "arabic": "ولَد",
+      "english": "boy / child",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-boy.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-boys",
+      "arabic": "أولاد",
+      "english": "boys / children",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-boys.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-man",
+      "arabic": "رَجل",
+      "english": "man",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-man.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-men",
+      "arabic": "رِجال",
+      "english": "men",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-men.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-woman",
+      "arabic": "إمرأة",
+      "english": "woman",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-woman.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-women",
+      "arabic": "نِساء",
+      "english": "women",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-women.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-brother",
+      "arabic": "أخ",
+      "english": "brother",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-brother.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-brothers",
+      "arabic": "إخوة",
+      "english": "brothers",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-brothers.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-sister",
+      "arabic": "أخت",
+      "english": "sister",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-sister.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-sisters",
+      "arabic": "أخوات",
+      "english": "sisters",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-sisters.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-girl",
+      "arabic": "بنت",
+      "english": "girl / daughter",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-girl.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-girls",
+      "arabic": "بنات",
+      "english": "girls / daughters",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-girls.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-neighbor",
+      "arabic": "جار",
+      "english": "neighbour",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-neighbor.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-neighbors",
+      "arabic": "جيران",
+      "english": "neighbours",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-neighbors.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-professor-f",
+      "arabic": "أَستاذة",
+      "english": "professor (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-professor-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-professors-f",
+      "arabic": "أستاذات",
+      "english": "professors (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-professors-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-translator-m",
+      "arabic": "مُترجم",
+      "english": "translator (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-translator-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-translators-m",
+      "arabic": "مترجمون",
+      "english": "translators (m.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "m",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-translators-m.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 1,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-translator-f",
+      "arabic": "مترجمة",
+      "english": "translator (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "sg",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-translator-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    },
+    {
+      "id": "hum-translators-f",
+      "arabic": "مترجمات",
+      "english": "translators (f.)",
+      "transliteration": null,
+      "category": "people",
+      "gender": "f",
+      "number": "pl",
+      "pair": null,
+      "plural": null,
+      "inGame": false,
+      "image": null,
+      "audio": "audio/hum-translators-f.mp3",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 2,
+        "context": "plural table"
+      }
+    }
+  ]
+}

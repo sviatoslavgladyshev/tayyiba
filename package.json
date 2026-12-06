@@ -1,0 +1,28 @@
+{
+  "name": "tayyiba",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node tools/check-arabic.mjs",
+    "preview": "vite preview",
+    "check-arabic": "node tools/check-arabic.mjs"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/newsreader": "^5.3.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

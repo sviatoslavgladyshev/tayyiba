@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030303" />
+    <title>Tayyiba</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030303'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8e8e8'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <!-- Low-power mode: only the glowing word, no 3D -->
+    <div id="still" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <main id="stage" aria-live="polite"></main>
+
+    <header class="hud hud--top">
+      <div id="score"></div>
+      <span></span>
+      <!-- Timer: a ring that disappears as the 5 minutes pass. Hover shows the time. -->
+      <button id="timer" class="timer" data-hover aria-label="Timer" title="Click: start / pause · Double-click: reset · T: hide">
+        <span id="timer-text" class="timer__text">5:00</span>
+        <svg class="timer__ring" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+          <circle id="timer-arc" class="timer__arc" cx="18" cy="18" r="13" pathLength="100" />
+        </svg>
+      </button>
+    </header>
+
+    <footer class="hud hud--bottom">
+      <button id="help-btn" class="qmark" data-hover aria-label="Help and presenter keys" title="Help (?)">?</button>
+      <!-- Chapter rail: one mark per chapter; click to jump. -->
+      <nav id="rail" class="rail" aria-label="Chapters">
+        <div id="scroll-cue" class="cue" aria-hidden="true"><span></span><em class="cue__text">Scroll to begin</em></div>
+      </nav>
+      <button id="sound" class="sound" data-hover aria-label="Sound" aria-pressed="false" title="Sound (M)">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" />
+          <g class="sound__waves" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+            <path d="M15.2 9.2a4 4 0 0 1 0 5.6" /><path d="M17.6 6.8a7.4 7.4 0 0 1 0 10.4" />
+          </g>
+          <path class="sound__mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </footer>
+
+
+    <div id="veil" class="veil"><p id="veil-text" class="veil__text">Loading</p></div>
+
+    <!-- How to play: press ? or click the ? button -->
+    <aside id="help" class="help" aria-hidden="true">
+      <div class="help__panel">
+        <h2 class="help__title">How to play</h2>
+        <div class="help__toggles">
+          <button id="t-harakat" data-hover>Harakat</button>
+          <button id="t-english" data-hover>English</button>
+          <button id="t-lowpower" data-hover>Low power</button>
+          <button id="t-fullscreen" data-hover>Fullscreen</button>
+        </div>
+        <dl>
+          <dt>→ ←</dt><dd>Next / back</dd>
+          <dt>1–4</dt><dd>Choose an answer</dd>
+          <dt>Space</dt><dd>Reveal the answer</dd>
+          <dt>Scroll</dt><dd>Next word / question</dd>
+          <dt>G P</dt><dd>Point to Team Gold / Team Pearl</dd>
+          <dt>T</dt><dd>Timer show / hide</dd>
+          <dt>H</dt><dd>Harakat</dd>
+          <dt>E</dt><dd>English</dd>
+          <dt>M</dt><dd>Sound</dd>
+          <dt>F</dt><dd>Fullscreen</dd>
+          <dt>L</dt><dd>Low power (no 3D)</dd>
+          <dt>?</dt><dd>This panel</dd>
+        </dl>
+        <footer class="help__credit">
+          <p>Made by Sviatoslav Gladyshev · Elementary Arabic 1 · © 2026. All rights reserved.</p>
+          <p>3D models and textures remain the work of their authors and are used under their own licences (CC BY / CC0). Full list in CREDITS.md.</p>
+        </footer>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

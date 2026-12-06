@@ -1,0 +1,771 @@
+{
+  "_about": "Grammar points and game-round templates. 'exact' = copied from your sheets; 'pending' = a new combination of your words that needs your approval before the game uses it.",
+  "sentences": [
+    {
+      "id": "s-coffee",
+      "arabic": "القهوة العربية طيبة.",
+      "english": "Arabic coffee is good / tasty.",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3
+      },
+      "kind": "nominal"
+    },
+    {
+      "id": "s-aunt-sweets",
+      "arabic": "تأكل خالتي الحلويات كل يوم.",
+      "english": "My aunt eats sweets every day.",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 3
+      },
+      "kind": "verbal"
+    },
+    {
+      "id": "s-uncle-salad",
+      "arabic": "عمي يأكل سلطة",
+      "english": "My uncle eats salad",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1
+      },
+      "kind": "nominal",
+      "note": "Start of a longer sentence on the sheet: عمي يأكل سلطة ___ كل يوم"
+    },
+    {
+      "id": "s-cousin-veg",
+      "arabic": "ابن عمي ليس نباتياً",
+      "english": "My cousin is not vegetarian",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1
+      },
+      "kind": "nominal"
+    },
+    {
+      "id": "s-evening",
+      "arabic": "في المساء ، أذهب مع أصدقائي إلى المطعم",
+      "english": "In the evening, I go with my friends to the restaurant",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 2
+      },
+      "kind": "verbal"
+    },
+    {
+      "id": "s-family",
+      "arabic": "أذهب إليه مع أسرتي دائماً",
+      "english": "I always go there (to it) with my family",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1
+      },
+      "kind": "verbal"
+    },
+    {
+      "id": "s-homework",
+      "arabic": "عندي واجبات كثيرة",
+      "english": "I have a lot of homework",
+      "source": {
+        "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+        "page": 1
+      },
+      "kind": "nominal"
+    },
+    {
+      "id": "s-abudhabi",
+      "arabic": "نسكن في أبوظبي.",
+      "english": "We live in Abu Dhabi.",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3
+      },
+      "kind": "verbal"
+    },
+    {
+      "id": "s-mother-works",
+      "arabic": "والدتي تعمل في الجامعة.",
+      "english": "My mother works at the university.",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3
+      },
+      "kind": "nominal"
+    },
+    {
+      "id": "s-father-busy",
+      "arabic": "والدي مشغول.",
+      "english": "My father is busy.",
+      "source": {
+        "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+        "page": 3
+      },
+      "kind": "nominal"
+    }
+  ],
+  "grammar": [
+    {
+      "id": "g-gender",
+      "title": "Masculine / feminine",
+      "terms": [],
+      "rule": "Feminine nouns and adjectives usually end in taa marbuuta. Adjectives and verbs agree with the gender of the noun they describe.",
+      "examples": [
+        {
+          "arabic": "صَغير",
+          "english": "small (m.)",
+          "source": {
+            "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+            "page": 1
+          }
+        },
+        {
+          "arabic": "صَغيرة",
+          "english": "small (f.)",
+          "source": {
+            "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+            "page": 1
+          }
+        },
+        {
+          "arabic": "مِصري",
+          "english": "Egyptian (m.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 1
+          }
+        },
+        {
+          "arabic": "مصرية",
+          "english": "Egyptian (f.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 2
+          }
+        }
+      ],
+      "usedIn": [
+        "round2"
+      ]
+    },
+    {
+      "id": "g-verb-gender",
+      "title": "The verb agrees with he / she",
+      "terms": [],
+      "rule": "Present-tense verbs start with ya- for 'he' and ta- for 'she' (he eats / she eats).",
+      "examples": [
+        {
+          "arabic": "عمي يأكل سلطة",
+          "english": "My uncle eats salad",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 1
+          }
+        },
+        {
+          "arabic": "تأكل خالتي الحلويات كل يوم.",
+          "english": "My aunt eats sweets every day.",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 3
+          }
+        }
+      ],
+      "usedIn": [
+        "round2"
+      ]
+    },
+    {
+      "id": "g-noun-adj",
+      "title": "The adjective follows the noun and matches al-",
+      "terms": [],
+      "rule": "The adjective comes after the noun and agrees in gender and in definiteness: if the noun has al-, the adjective has al- too.",
+      "examples": [
+        {
+          "arabic": "القهوة العربية",
+          "english": "the Arabic coffee",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 3
+          }
+        },
+        {
+          "arabic": "الكلمات الجديدة",
+          "english": "the new words",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 1
+          }
+        }
+      ],
+      "usedIn": [
+        "round2"
+      ]
+    },
+    {
+      "id": "g-nonhuman-pl",
+      "title": "Non-human plurals take the feminine singular",
+      "terms": [],
+      "rule": "Plurals of things (not people) are treated as feminine singular, so 'a lot of homework' takes the feminine adjective, not the human plural.",
+      "examples": [
+        {
+          "arabic": "عندي واجبات كثيرة",
+          "english": "I have a lot of homework",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 1
+          }
+        }
+      ],
+      "usedIn": [
+        "round2"
+      ]
+    },
+    {
+      "id": "g-nominal",
+      "title": "Nominal sentence",
+      "terms": [
+        "term-nominal",
+        "term-mubtada",
+        "term-khabar"
+      ],
+      "rule": "A nominal sentence starts with a noun (the mubtada') followed by the information about it (the khabar). There is no word for 'is'.",
+      "examples": [
+        {
+          "arabic": "القهوة العربية طيبة.",
+          "english": "Arabic coffee is tasty.",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 3
+          }
+        },
+        {
+          "arabic": "والدي مشغول.",
+          "english": "My father is busy.",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 3
+          }
+        }
+      ],
+      "usedIn": [
+        "round2",
+        "collection"
+      ]
+    },
+    {
+      "id": "g-verbal",
+      "title": "Verbal sentence",
+      "terms": [
+        "term-verbal",
+        "term-fil",
+        "term-fail",
+        "term-mafool"
+      ],
+      "rule": "A verbal sentence starts with the verb (fi'l), then the doer (faa'il), then sometimes an object (maf'uul bihi).",
+      "examples": [
+        {
+          "arabic": "تأكل خالتي الحلويات كل يوم.",
+          "english": "My aunt eats sweets every day.",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 3
+          }
+        },
+        {
+          "arabic": "تقرأ اختي الكتاب.",
+          "english": "My sister reads the book.",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 3
+          }
+        }
+      ],
+      "usedIn": [
+        "round2"
+      ]
+    },
+    {
+      "id": "g-idafa",
+      "title": "Idafa (construct phrase)",
+      "terms": [
+        "term-idafa"
+      ],
+      "rule": "Two nouns in a row: the thing owned, then the owner. Only the last noun can carry al- or a possessive ending.",
+      "examples": [
+        {
+          "arabic": "مكتب الوالد",
+          "english": "the father's office",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 3
+          }
+        },
+        {
+          "arabic": "مكتب والده",
+          "english": "his father's office",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 3
+          }
+        },
+        {
+          "arabic": "ابن عمي",
+          "english": "my uncle's son (my cousin)",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 1
+          }
+        }
+      ],
+      "usedIn": [
+        "collection"
+      ]
+    },
+    {
+      "id": "g-possessive",
+      "title": "Possessive endings",
+      "terms": [],
+      "rule": "Endings on a noun show the owner: my, your (m.), your (f.), his, her, our, your (pl.), their.",
+      "examples": [
+        {
+          "arabic": "بيتي",
+          "english": "my home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتكَ",
+          "english": "your home (m.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتكِ",
+          "english": "your home (f.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتهُ",
+          "english": "his home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتها",
+          "english": "her home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتنا",
+          "english": "our home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتكُم",
+          "english": "your (pl.) home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "بيتهم",
+          "english": "their home",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        }
+      ],
+      "usedIn": [
+        "collection"
+      ]
+    },
+    {
+      "id": "g-plural",
+      "title": "Plurals: sound and broken",
+      "terms": [
+        "term-plural"
+      ],
+      "rule": "The sound masculine plural adds -uun/-iin, the sound feminine plural adds -aat, and many nouns have a broken plural.",
+      "examples": [
+        {
+          "arabic": "مترجمون",
+          "english": "translators (m.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 1
+          }
+        },
+        {
+          "arabic": "طالبات",
+          "english": "students (f.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 2
+          }
+        },
+        {
+          "arabic": "كُتُب",
+          "english": "books",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 2
+          }
+        }
+      ],
+      "usedIn": []
+    },
+    {
+      "id": "g-inda",
+      "title": "'inda + ending = to have",
+      "terms": [],
+      "rule": "'inda with a pronoun ending means 'to have'. Negate it with laysa.",
+      "examples": [
+        {
+          "arabic": "عِندي",
+          "english": "I have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عندكَ",
+          "english": "you (m.) have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عندَهُ",
+          "english": "he has",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عِنْدَها",
+          "english": "she has",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عِندنا",
+          "english": "we have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عندكم",
+          "english": "you (pl.) have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "عندهُم",
+          "english": "they have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "ليس عندي",
+          "english": "I don't have",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        }
+      ],
+      "usedIn": []
+    },
+    {
+      "id": "g-laysa",
+      "title": "laysa = is not",
+      "terms": [],
+      "rule": "laysa negates a nominal sentence.",
+      "examples": [
+        {
+          "arabic": "ابن عمي ليس نباتياً",
+          "english": "My cousin is not vegetarian",
+          "source": {
+            "file": "Arabic 101 - Review Sheet 1 - for Quiz 3 in LL 3-4.pdf",
+            "page": 1
+          }
+        }
+      ],
+      "usedIn": [
+        "round3"
+      ]
+    },
+    {
+      "id": "g-questions",
+      "title": "Question words",
+      "terms": [],
+      "rule": "Yes/no, where, what, who, from where: see words.json, category 'question'.",
+      "examples": [
+        {
+          "arabic": "هل أنتَ سعيد؟",
+          "english": "Are you happy?",
+          "source": {
+            "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+            "page": 2
+          }
+        },
+        {
+          "arabic": "مَن هذه الإمرأة؟",
+          "english": "Who is this woman?",
+          "source": {
+            "file": "101 Review Sheet 1 - Lesson 1&2.pdf",
+            "page": 2
+          }
+        }
+      ],
+      "usedIn": []
+    },
+    {
+      "id": "g-pronouns",
+      "title": "Subject pronouns",
+      "terms": [],
+      "rule": "I, you (m.), you (f.), he, she, we, you (pl.), they: see words.json, category 'pronoun'.",
+      "examples": [
+        {
+          "arabic": "هو تعبان.",
+          "english": "He is tired.",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 3
+          }
+        }
+      ],
+      "usedIn": []
+    },
+    {
+      "id": "g-object-pron",
+      "title": "Object pronouns on verbs",
+      "terms": [],
+      "rule": "An ending on the verb shows who receives the action.",
+      "examples": [
+        {
+          "arabic": "يفهمني",
+          "english": "he understands me",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمكَ",
+          "english": "he understands you (m.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمكِ",
+          "english": "he understands you (f.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمهُ",
+          "english": "he understands him",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمها",
+          "english": "he understands her",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمنا",
+          "english": "he understands us",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمكم",
+          "english": "he understands you (pl.)",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        },
+        {
+          "arabic": "يفهمهُم",
+          "english": "he understands them",
+          "source": {
+            "file": "Arabic 101 Grammar summary lesson 3-4.pdf",
+            "page": 4
+          }
+        }
+      ],
+      "usedIn": []
+    }
+  ],
+  "rounds": {
+    "round2_choice": [
+      {
+        "id": "r2-aunt",
+        "prompt": "___ خالتي الحلويات كل يوم.",
+        "options": [
+          "تأكل",
+          "يأكل"
+        ],
+        "answer": "تأكل",
+        "english": "My aunt eats sweets every day.",
+        "grammar": "g-verb-gender",
+        "status": "exact",
+        "note": "Exact sentence from the sheet; only the verb is blanked."
+      },
+      {
+        "id": "r2-uncle",
+        "prompt": "عمي ___ سلطة",
+        "options": [
+          "يأكل",
+          "تأكل"
+        ],
+        "answer": "يأكل",
+        "english": "My uncle eats salad",
+        "grammar": "g-verb-gender",
+        "status": "exact",
+        "note": "Exact phrase from the sheet; only the verb is blanked."
+      },
+      {
+        "id": "r2-coffee-def",
+        "prompt": "القهوة ___ طيبة.",
+        "options": [
+          "العربية",
+          "عربية"
+        ],
+        "answer": "العربية",
+        "english": "Arabic coffee is tasty.",
+        "grammar": "g-noun-adj",
+        "status": "exact",
+        "note": "Exact sentence; tests al- agreement."
+      },
+      {
+        "id": "r2-homework",
+        "prompt": "عندي واجبات ___",
+        "options": [
+          "كثيرة",
+          "كثيرون"
+        ],
+        "answer": "كثيرة",
+        "english": "I have a lot of homework",
+        "grammar": "g-nonhuman-pl",
+        "status": "exact",
+        "note": "Exact sentence; the human plural is the trap."
+      },
+      {
+        "id": "r2-hummus",
+        "prompt": "الحمص ___.",
+        "options": [
+          "عربي",
+          "عربية"
+        ],
+        "answer": "عربي",
+        "english": "Hummus is Arab(ic).",
+        "grammar": "g-gender",
+        "status": "pending",
+        "note": "NEW SENTENCE built from your words: needs your OK (and ideally your teacher's)."
+      },
+      {
+        "id": "r2-tabbouleh",
+        "prompt": "التبولة ___.",
+        "options": [
+          "عربية",
+          "عربي"
+        ],
+        "answer": "عربية",
+        "english": "Tabbouleh is Arab(ic).",
+        "grammar": "g-gender",
+        "status": "pending",
+        "note": "NEW SENTENCE built from your words: needs your OK."
+      },
+      {
+        "id": "r2-salad",
+        "prompt": "سلطة ___",
+        "options": [
+          "صَغيرة",
+          "صَغير"
+        ],
+        "answer": "صَغيرة",
+        "english": "a small salad",
+        "grammar": "g-gender",
+        "status": "pending",
+        "note": "NEW PHRASE built from your words: needs your OK."
+      }
+    ],
+    "round2_tiles": [
+      {
+        "id": "t-coffee",
+        "sentence": "s-coffee",
+        "tiles": [
+          "القهوة",
+          "العربية",
+          "طيبة."
+        ],
+        "status": "exact"
+      },
+      {
+        "id": "t-aunt",
+        "sentence": "s-aunt-sweets",
+        "tiles": [
+          "تأكل",
+          "خالتي",
+          "الحلويات",
+          "كل يوم."
+        ],
+        "status": "exact"
+      },
+      {
+        "id": "t-cousin",
+        "sentence": "s-cousin-veg",
+        "tiles": [
+          "ابن عمي",
+          "ليس",
+          "نباتياً"
+        ],
+        "status": "exact"
+      }
+    ]
+  },
+  "introLine": "s-coffee"
+}
