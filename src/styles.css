@@ -271,6 +271,48 @@ html[data-gl='off'] #still { display: block; }
 .arena__continue { margin: 0 auto; }
 .hud--top { z-index: 27; }
 #stage, .hud--bottom { transition: opacity 0.5s; }
+/* Inside a house: no blur, the room is the background. The table is on the left, the
+   task card stands to its right; a soft shade behind the card keeps it readable. */
+.arena--room .arena__bg { backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: linear-gradient(90deg, rgba(5, 4, 3, 0) 30%, rgba(5, 4, 3, 0.5) 62%, rgba(5, 4, 3, 0.72)),
+              linear-gradient(180deg, rgba(5, 4, 3, 0.55), rgba(5, 4, 3, 0) 18%); }
+.arena--room .arena__stage { justify-items: end; padding-right: max(5vw, 40px); }
+.arena--room .pop, .arena--room .arena__done { width: min(600px, 50vw); }
+.arena--room .arena__done { justify-self: end; }
+.arena--room .pop__options--4 { grid-template-columns: 1fr 1fr; }
+.arena--room .arena__bar { justify-content: flex-end; padding-right: 160px; }
+@media (max-aspect-ratio: 1/1) {
+  .arena--room .arena__bg { background: linear-gradient(180deg, rgba(5, 4, 3, 0.4), rgba(5, 4, 3, 0) 14%, rgba(5, 4, 3, 0) 34%, rgba(5, 4, 3, 0.75) 52%); }
+  .arena--room .arena__stage { justify-items: center; align-items: end; padding-right: 12px; }
+  .arena--room .pop, .arena--room .arena__done { width: 100%; }
+  .arena--room .arena__bar { justify-content: center; padding-right: 16px; }
+}
+.arena--room .arena__bg, .arena--room .arena__stage { cursor: grab; }
+.arena--room .arena__bg, .arena--room .arena__stage, .arena--room .arena__bar { touch-action: none; }
+html.is-looking, html.is-looking * { cursor: grabbing !important; user-select: none; }
+.arena__look { position: absolute; left: 32px; bottom: 26px; margin: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(243, 217, 176, 0.55); pointer-events: none; }
+.house-pop { padding: 24px 30px; }
+.house-pop .look__card { min-height: 0; }
+.house-pop .look__word { position: relative; }
+.house-pop .look__photo { width: 100%; aspect-ratio: 16 / 9; max-height: 34vh; }
+.house-pop .look__hint { margin: 14px 0 0; }
+.house-pop .awards { margin-top: 0; }
+.house-pop .words { grid-template-columns: repeat(3, 1fr); }
+.look__more { margin-top: 10px; font-family: var(--display); font-size: 16px; line-height: 1.4; color: var(--dim); max-width: 46ch; }
+.look__more summary { cursor: pointer; list-style: none; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d9b0; }
+.look__more summary::before { content: '+ '; }
+.look__more[open] summary::before { content: '– '; }
+.look__more p { margin: 8px 0 0; font-style: italic; }
+html.is-dish .arena__bg, html.is-dish .arena__stage { cursor: pointer; }
+.look__more { margin-top: 10px; font-family: var(--display); font-size: 16px; line-height: 1.4; color: var(--dim); max-width: 46ch; }
+.look__more summary { cursor: pointer; list-style: none; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #f3d9b0; }
+.look__more summary::-webkit-details-marker { display: none; }
+.look__more summary::before { content: '+ '; }
+.look__more[open] summary::before { content: '– '; }
+.look__more p { margin: 8px 0 0; font-style: italic; }
+html.is-dish .arena__bg, html.is-dish .arena__stage { cursor: pointer; }
+.doorfade { position: fixed; inset: 0; z-index: 29; background: #050403; opacity: 0; pointer-events: none; }
+
 html.in-arena #stage, html.in-arena .hud--bottom { opacity: 0; pointer-events: none; }
 
 /* ───────────── The task card (popup) ─────────────

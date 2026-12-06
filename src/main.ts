@@ -22,6 +22,7 @@ import { round1, round2, round3 } from './screens/rounds';
 import { awards } from './screens/awards';
 import { initScoreHud } from './game/teams';
 import type { Hero } from './scene/hero';
+import { setHouseDoor } from './game/house';
 
 const list: Chapter[] = [intro, collectionChapter, round1, round2, round3, awards];
 
@@ -72,13 +73,14 @@ function webglOK() {
 async function applyPower() {
   const off = settings.lowPower || !webglOK();
   document.documentElement.dataset.gl = off ? 'off' : 'on';
-  if (off) { hero?.stop(); chapters.setHero(null); return; }
+  if (off) { hero?.stop(); chapters.setHero(null); setHouseDoor(null); return; }
   if (!hero) {
     await document.fonts.load('700 100px Amiri');
     const { Hero } = await import('./scene/hero');
     hero = new Hero(canvas, list.map((c) => ({ id: c.id, glyph: c.glyph, side: c.hero === 'side' })));
   }
   chapters.setHero(hero);
+  setHouseDoor(hero);
   hero.start();
 }
 onChange((_, k) => k === 'lowPower' && applyPower());
@@ -122,6 +124,7 @@ addEventListener('wheel', (e) => {
 let touchY = 0;
 addEventListener('touchstart', (e) => (touchY = e.touches[0].clientY), { passive: true });
 addEventListener('touchend', (e) => {
+  if (document.documentElement.classList.contains('is-looking')) return; // dragging to look around the room
   const dy = touchY - e.changedTouches[0].clientY;
   if (Math.abs(dy) < 60) return;
   const dir = Math.sign(dy) as 1 | -1;

@@ -22,7 +22,7 @@ export interface Assets {
   tent: THREE.Object3D;      // Bedouin tent
   majlis: THREE.Object3D;    // open tent with cushions
   firePit: THREE.Object3D;
-  houses: THREE.Object3D;    // mud houses (a set; we use one)
+  houses: Record<HouseKind, THREE.Object3D>; // mud-brick houses, each with a doorway at the front (+z)
   camel: Rigged;             // decorated camel: Idle_01, Idle_02, WalkCycle (faces −z)
   fennec: Rigged;            // Idle, Walk, Trot, Gallop, Pounce (faces +z)
   gazelle: Rigged;           // Walk, Run, Eating, Idle… (faces +z)
@@ -31,6 +31,17 @@ export interface Assets {
 
 export interface Env { marks: SandMarks | null }
 
+export type HouseKind = 'arches' | 'door' | 'small';
+/** Where a house's doorway is, as a fraction of the house's width / height (front = +z). */
+const DOORWAY: Record<HouseKind, { x: number; w: number; h: number; arch: boolean }> = {
+  arches: { x: -0.24, w: 0.21, h: 0.34, arch: true },
+  door: { x: 0.24, w: 0.155, h: 0.26, arch: false },
+  small: { x: 0, w: 0.5, h: 0.6, arch: true },
+};
+
+/** A doorway you can walk into: its centre on the threshold and the way it faces (outwards). */
+export interface Door { pos: THREE.Vector3; dir: THREE.Vector3; height: number; /** 0 closed → 1 open: the door carpet swings aside */ open(k: number): void }
+
 export interface Composition {
   group: THREE.Group;
   update(dt: number, t: number): void;
@@ -38,6 +49,8 @@ export interface Composition {
   light?: THREE.PointLight;
   /** Called with the sand-reveal progress (0 buried → 1 clear). */
   onReveal?(r: number): void;
+  /** The house of this station, if it has one (Play walks the camera in through it). */
+  door?: Door;
 }
 
 // ───────────────────────── measured animals ─────────────────────────
@@ -295,6 +308,57 @@ class Set {
       onReveal: (v) => f.group.scale.setScalar(Math.max(0.001, THREE.MathUtils.smoothstep(v, 0.35, 1))),
     });
   }
+  /** A mud-brick house facing the camera, its doorway lit from inside. Play walks in through it. */
+  house(kind: HouseKind, h: number, x: number, z: number, ry = 0) {
+    const o = fit(this.a.houses[kind], h);
+    const size = new THREE.Box3().setFromObject(o, true).getSize(new THREE.Vector3()); // measured at the origin
+    this.put(o, x, z, ry);
+    const d = DOORWAY[kind];
+    const dw = size.x * d.w, dh = size.y * d.h;
+    const local = new THREE.Vector3(size.x * d.x, 0, size.z / 2);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh), doorGlow(d.arch));
+    glow.position.set(local.x, dh / 2, local.z - 0.06);
+    const spill = new THREE.Mesh(new THREE.PlaneGeometry(dw * 3.4, dw * 4.4), new THREE.MeshBasicMaterial({ map: spillTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    spill.rotation.x = -Math.PI / 2;
+    spill.position.set(local.x, 0.03, local.z + dw * 0.4); // centred on the threshold: the inner half is hidden by the walls
+    // the door: a woven carpet hung in the doorway, in two halves that swing inwards on Play
+    const tex = carpetTexture(d.arch);
+    const halves: THREE.Group[] = [];
+    for (const side of [-1, 1]) {
+      const t = tex.clone(); t.needsUpdate = true;
+      t.repeat.x = 0.5; t.offset.x = side < 0 ? 0 : 0.5;
+      const m = new THREE.MeshStandardMaterial({
+        map: t, alphaTest: 0.5, roughness: 1, side: THREE.DoubleSide,
+        emissive: new THREE.Color('#ff9a4a'), emissiveMap: t, emissiveIntensity: 0.22, // lamplight through the wool
+      });
+      // alpha: the canvas is opaque inside the doorway shape, transparent outside it
+      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(dw / 2 * 0.98, dh * 0.97), m);
+      leaf.position.set(-side * dw / 4, dh * 0.97 / 2, 0);
+      const hinge = new THREE.Group();
+      hinge.position.set(local.x + side * dw / 2, 0, local.z + 0.02);
+      hinge.add(leaf);
+      o.add(hinge);
+      halves.push(hinge);
+    }
+    const open = (k: number) => {
+      const a = THREE.MathUtils.smootherstep(k, 0, 1) * 1.45;
+      halves[0].rotation.y = a;   // left leaf swings in
+      halves[1].rotation.y = -a;  // right leaf swings in
+      halves.forEach((hg) => (hg.rotation.z = Math.sin(k * Math.PI) * 0.02)); // the cloth sways as it moves
+    };
+    o.add(glow, spill);
+    o.updateMatrix();
+    this.door = {
+      pos: local.clone().setY(dh * 0.5).applyMatrix4(o.matrix),
+      dir: new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)),
+      height: dh,
+      open,
+    };
+    const mats = [glow.material, spill.material as THREE.MeshBasicMaterial];
+    this.parts.push({ group: new THREE.Group(), update: () => {}, onReveal: (v) => mats.forEach((m) => (m.opacity = THREE.MathUtils.smoothstep(v, 0.5, 1))) });
+    return o;
+  }
+  door?: Door;
   done(): Composition {
     const group = new THREE.Group();
     const updates: Composition['update'][] = [];
@@ -305,7 +369,7 @@ class Set {
       if (c.update) { group.add(c.group); updates.push(c.update); if (c.onReveal) reveals.push(c.onReveal); light ??= c.light; }
       else group.add(p as THREE.Object3D);
     }
-    return { group, light, update: (dt, t) => updates.forEach((u) => u(dt, t)), onReveal: (r) => reveals.forEach((f) => f(r)) };
+    return { group, light, door: this.door, update: (dt, t) => updates.forEach((u) => u(dt, t)), onReveal: (r) => reveals.forEach((f) => f(r)) };
   }
 }
 
@@ -313,14 +377,61 @@ const tree = (a: Assets, big: boolean, h: number) => fit(big ? a.quiver1 : a.qui
 const branch = (a: Assets, k: 'a' | 'b' | 'c', h: number) => fit(a.branches.getObjectByName(`dry_branches_medium_01_${k}`)!, h, true);
 const succ = (a: Assets, h: number) => fit(a.succulent, h);
 const rock = (a: Assets, k: 1 | 2, h: number) => fit(k === 1 ? a.boulder1 : a.boulder2, h);
-function house(a: Assets, h: number) {
-  let parent: THREE.Object3D = a.houses;
-  while (parent.children.length === 1) parent = parent.children[0];
-  const pick = parent.children.reduce((best, o) => {
-    const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
-    return s.x * s.z > best.v ? { o, v: s.x * s.z } : best;
-  }, { o: parent.children[0], v: -1 }).o;
-  return fit(pick, h);
+/** Warm lamplight seen through an open doorway: dark at the top, the lit floor and a glow
+ *  low down, darker at the jambs (the depth of the wall). Arch- or door-shaped. */
+function doorGlow(arch: boolean) {
+  const W = 128, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d')!;
+  x.beginPath();
+  if (arch) { x.moveTo(0, H); x.lineTo(0, W / 2); x.arc(W / 2, W / 2, W / 2, Math.PI, 0); x.lineTo(W, H); }
+  else x.rect(0, 0, W, H);
+  x.clip();
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1c0e06'); g.addColorStop(0.35, '#6a3412'); g.addColorStop(0.75, '#d77a2e'); g.addColorStop(1, '#ffc27a');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const r = x.createRadialGradient(W * 0.55, H * 0.62, 4, W * 0.55, H * 0.62, H * 0.45);
+  r.addColorStop(0, 'rgba(255,214,150,0.55)'); r.addColorStop(1, 'rgba(255,214,150,0)');
+  x.fillStyle = r; x.fillRect(0, 0, W, H);
+  const j = x.createLinearGradient(0, 0, W, 0);
+  j.addColorStop(0, 'rgba(10,5,2,0.85)'); j.addColorStop(0.18, 'rgba(10,5,2,0)'); j.addColorStop(0.82, 'rgba(10,5,2,0)'); j.addColorStop(1, 'rgba(10,5,2,0.85)');
+  x.fillStyle = j; x.fillRect(0, 0, W, H);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, toneMapped: false, depthWrite: false, color: new THREE.Color(0.8, 0.72, 0.64) });
+}
+/** The door carpet: a Sadu weave (red, black, cream bands) cut to the doorway's shape. */
+function carpetTexture(arch: boolean) {
+  const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d')!;
+  x.beginPath();
+  if (arch) { x.moveTo(0, H); x.lineTo(0, W / 2); x.arc(W / 2, W / 2, W / 2, Math.PI, 0); x.lineTo(W, H); }
+  else x.rect(0, 0, W, H);
+  x.clip();
+  x.fillStyle = '#7d1c17'; x.fillRect(0, 0, W, H);
+  const teeth = (y: number, bh: number, fg: string, bg: string) => {
+    x.fillStyle = bg; x.fillRect(0, y, W, bh); x.fillStyle = fg;
+    const n = 8, sw = W / n;
+    for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(i * sw, y + bh); x.lineTo(i * sw + sw / 2, y); x.lineTo(i * sw + sw, y + bh); x.fill(); }
+  };
+  const diamonds = (y: number, bh: number, fg: string, bg: string) => {
+    x.fillStyle = bg; x.fillRect(0, y, W, bh); x.fillStyle = fg;
+    const n = 5, sw = W / n;
+    for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(i * sw + sw / 2, y + 3); x.lineTo(i * sw + sw - 3, y + bh / 2); x.lineTo(i * sw + sw / 2, y + bh - 3); x.lineTo(i * sw + 3, y + bh / 2); x.fill(); }
+  };
+  for (let y = 40; y < H - 40; y += 118) { teeth(y, 26, '#1b1513', '#e9dfcc'); diamonds(y + 34, 52, '#e9dfcc', '#1b1513'); x.fillStyle = '#c9a254'; x.fillRect(0, y + 92, W, 5); }
+  x.fillStyle = '#e9dfcc'; for (let i = 6; i < W; i += 14) x.fillRect(i, H - 14, 3, 14); // fringe
+  for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/** The light spilling out of the door onto the sand: a soft fan, brightest at the threshold. */
+function spillTexture() {
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  g.addColorStop(0, 'rgba(255,160,80,0.32)'); g.addColorStop(0.45, 'rgba(255,140,60,0.1)'); g.addColorStop(1, 'rgba(255,140,60,0)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 const box2 = (x0: number, z0: number, x1: number, z1: number) => new THREE.Box2(new THREE.Vector2(x0, z0), new THREE.Vector2(x1, z1));
 const v2 = (x: number, z: number) => new THREE.Vector2(x, z);
@@ -345,26 +456,28 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ١: a fennec lives by the numeral: it trots, stops, listens, pounces.
   collection: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
+    s.house('arches', 4.4, 3.4, -7.8, -0.12);
     s.put(rock(a, 2, 1.3), -1.6, -2.0, 0.5);
     s.animal(FENNEC(a, 0.6, box2(-0.4, -3.0, 2.8, -0.5), v2(1.2, -0.8)));
     return s.done();
   },
 
-  // ٢: two gazelles graze, wander and sometimes break into a run.
+  // ٢: a house in the dunes, its door lit; two gazelles graze, wander and sometimes run.
   round1: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.sway(tree(a, false, 2.8), 2.0, -3.6, 2.0, 0.6);
+    s.house('door', 4.4, 1.2, -7.4);
+    s.sway(tree(a, false, 2.8), -2.6, -4.2, 2.0, 0.6);
     s.animal(GAZELLE(a, 1.0, box2(-3.4, -4.6, 3.2, -1.0), v2(-1.6, -1.8)));
     s.animal(GAZELLE(a, 0.75, box2(-3.4, -4.6, 3.2, -1.0), v2(0.9, -3.4)));
     return s.done();
   },
 
-  // ٣: still life: the dallah and finjan, a lantern, mud houses far off in the dark.
+  // ٣: the dallah and finjan and a lantern by the numeral; a house with two arches behind.
   round2: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
     s.put(fit(a.dallah, 0.62), -0.75, -0.5, 0.5);
     s.put(fit(a.lantern, 0.5), -1.45, -0.85, 0.3);
-    s.put(house(a, 3.0), 2.6, -10, -0.4);
+    s.house('arches', 4.6, 3.1, -7.6);
     s.animal(FENNEC(a, 0.5, box2(0.4, -3.6, 3.0, -1.6), v2(2.2, -2.4)));
     return s.done();
   },
@@ -372,6 +485,7 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ٤ (speed round): gazelles that run more than they walk.
   round3: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
+    s.house('small', 2.7, 2.5, -6.4);
     s.put(rock(a, 2, 1.0), -2.0, -3.0, 0.8);
     s.animal(GAZELLE(a, 0.95, box2(-4.5, -5.0, 4.5, -1.2), v2(-3.0, -2.0), 0.75));
     s.animal(GAZELLE(a, 0.9, box2(-4.5, -5.0, 4.5, -1.2), v2(2.5, -4.0), 0.75));
@@ -381,7 +495,8 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
   // ٥ (awards): the majlis tent with its cushions, a fire, the host, camels.
   awards: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.put(fit(a.majlis, 2.1), 0.4, -5.4, 0.15);
+    s.put(fit(a.majlis, 2.1), -0.9, -5.6, 0.15);
+    s.house('door', 4.4, 1.6, -8.4);
     s.fire(2.5, -1.9, 0.8);
     s.person(a.man, 1.35, -1.15, 2.5, -1.9); // right of the numeral, clear of the text on the left
     return s.done();

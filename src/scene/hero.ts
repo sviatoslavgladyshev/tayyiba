@@ -29,7 +29,19 @@ import dallahUrl from '../assets/models/dallah.glb?url';
 import tentUrl from '../assets/models/bedouin_tent.glb?url';
 import majlisUrl from '../assets/models/majlis_tent.glb?url';
 import firePitUrl from '../assets/models/fire_pit.glb?url';
-import housesUrl from '../assets/models/mud_houses.glb?url';
+import houseArchesUrl from '../assets/models/house_arches.glb?url';
+import houseDoorUrl from '../assets/models/house_door.glb?url';
+import houseSmallUrl from '../assets/models/house_small.glb?url';
+import tableUrl from '../assets/models/room/chinese_tea_table.glb?url';
+import chandelierUrl from '../assets/models/room/lantern_chandelier_01.glb?url';
+import pillowsUrl from '../assets/models/room/throw_pillows_01.glb?url';
+import potUrl from '../assets/models/room/brass_pot_01.glb?url';
+import gobletsUrl from '../assets/models/room/brass_goblets.glb?url';
+import plateUrl from '../assets/models/room/carved_wooden_plate.glb?url';
+import bowlUrl from '../assets/models/room/wooden_bowl_01.glb?url';
+import pomegranateUrl from '../assets/models/room/food_pomegranate_01.glb?url';
+import { Room } from './room';
+import { dishClicks } from '../game/house';
 import camelUrl from '../assets/models/camel.glb?url';
 import fennecUrl from '../assets/models/fennec.glb?url';
 import gazelleUrl from '../assets/models/gazelle.glb?url';
@@ -110,6 +122,18 @@ export class Hero {
   private raf = 0;
   private index = 0;
   private portrait = false;
+  // inside a house: the room, the walk to the door (0 → 1) and the settle onto the seat
+  private room: Room | null = null;
+  private renderPass!: RenderPass;
+  private inside = false;
+  private walk = { k: 0 };
+  private settle = { k: 1 };
+  private walkFrom = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
+  private look = new THREE.Vector3(0, 1.15, 0);
+  private fade: HTMLElement;
+  // looking around inside (drag): yaw / pitch away from the table
+  private yaw = 0;
+  private pitch = 0;
   ready: Promise<void>;
 
   constructor(private canvas: HTMLCanvasElement, specs: StationSpec[]) {
@@ -188,9 +212,17 @@ export class Hero {
     this.scene.add(sand);
 
     this.composer = new EffectComposer(this.renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.renderPass = new RenderPass(this.scene, this.camera);
+    this.composer.addPass(this.renderPass);
     this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.4, 0.9)); // flame + a faint halo
     this.composer.addPass(new OutputPass());
+
+    // a black veil for stepping through a doorway
+    this.fade = document.createElement('div');
+    this.fade.className = 'doorfade';
+    document.body.append(this.fade);
+
+    this.lookAround();
 
     addEventListener('resize', this.resize);
     addEventListener('pointermove', (e) => this.mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
@@ -205,12 +237,19 @@ export class Hero {
   }
 
   private async load() {
-    const [hdr, lantern, branches, quiver1, quiver2, succulent, boulder1, boulder2, dallah, tent, majlis, firePit, houses, camel, fennec, gazelle, man] = await Promise.all([
+    const [hdr, lantern, branches, quiver1, quiver2, succulent, boulder1, boulder2, dallah, tent, majlis, firePit, hArches, hDoor, hSmall, camel, fennec, gazelle, man] = await Promise.all([
       new HDRLoader().loadAsync(hdrUrl), loadGLB(lanternUrl), loadGLB(branchesUrl),
       loadGLB(quiver1Url), loadGLB(quiver2Url), loadGLB(succulentUrl), loadGLB(boulder1Url), loadGLB(boulder2Url),
-      loadGLB(dallahUrl), loadGLB(tentUrl), loadGLB(majlisUrl), loadGLB(firePitUrl), loadGLB(housesUrl),
+      loadGLB(dallahUrl), loadGLB(tentUrl), loadGLB(majlisUrl), loadGLB(firePitUrl),
+      loadGLB(houseArchesUrl), loadGLB(houseDoorUrl), loadGLB(houseSmallUrl),
       loadGLB(camelUrl), loadGLB(fennecUrl), loadGLB(gazelleUrl), loadGLB(manUrl),
     ]);
+    const [table, chandelier, pillows, pot, goblets, plate, bowl, pomegranate] = await Promise.all(
+      [tableUrl, chandelierUrl, pillowsUrl, potUrl, gobletsUrl, plateUrl, bowlUrl, pomegranateUrl].map(loadGLB));
+    this.room = new Room({
+      table: table.scene, lantern: chandelier.scene, pillows: pillows.scene, pot: pot.scene, goblets: goblets.scene,
+      plate: plate.scene, bowl: bowl.scene, pomegranate: pomegranate.scene, dallah: dallah.scene,
+    }, this.renderer);
     hdr.mapping = THREE.EquirectangularReflectionMapping;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
@@ -221,7 +260,8 @@ export class Hero {
       lantern: lantern.scene, branches: branches.scene,
       quiver1: quiver1.scene, quiver2: quiver2.scene, succulent: succulent.scene,
       boulder1: boulder1.scene, boulder2: boulder2.scene,
-      dallah: dallah.scene, tent: tent.scene, majlis: majlis.scene, firePit: firePit.scene, houses: houses.scene,
+      dallah: dallah.scene, tent: tent.scene, majlis: majlis.scene, firePit: firePit.scene,
+      houses: { arches: hArches.scene, door: hDoor.scene, small: hSmall.scene },
       camel: { scene: camel.scene, clips: camel.animations },
       fennec: { scene: fennec.scene, clips: fennec.animations },
       gazelle: { scene: gazelle.scene, clips: gazelle.animations },
@@ -277,6 +317,13 @@ export class Hero {
     this.scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
     try { await this.renderer.compileAsync(this.scene, this.camera); } catch { this.renderer.compile(this.scene, this.camera); }
     culled.forEach((o) => (o.frustumCulled = true));
+    if (this.room) {
+      this.room.scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material;
+        if (m) for (const mat of Array.isArray(m) ? m : [m]) for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture) this.renderer.initTexture(v as THREE.Texture);
+      });
+      try { await this.renderer.compileAsync(this.room.scene, this.camera); } catch { this.renderer.compile(this.room.scene, this.camera); }
+    }
   }
 
   /** The wind blows the sand off a station's scene (top first), revealing it. */
@@ -302,6 +349,14 @@ export class Hero {
 
   /** Fly to a chapter's station. Resolves when the camera arrives. */
   goTo(i: number, animate = true): Promise<void> {
+    // never fly while sitting inside a house: step out at once
+    if (this.inside) {
+      this.inside = false; this.walk.k = 0; this.yaw = this.pitch = 0;
+      this.renderPass.scene = this.scene;
+      this.stations.forEach((st) => st.comp?.door?.open(0));
+      gsap.killTweensOf(this.fade); this.fade.style.opacity = '0';
+    }
+    gsap.killTweensOf(this.walk); this.walk.k = 0;
     this.index = i;
     const st = this.stations[i];
     const d = animate && !reducedMotion ? 2.6 : 0;
@@ -314,6 +369,91 @@ export class Hero {
     return new Promise((res) => {
       gsap.to(this.rig, { z: st.z + CAM_D * (this.portrait ? 1.6 : 1), x: st.x * 0.35, duration: d, ease: 'power2.inOut', onComplete: () => res() });
     });
+  }
+
+  /** Inside the house: drag on the room (not on the card) to turn your head and look around. */
+  private lookAround() {
+    let drag: { x: number; y: number; yaw: number; pitch: number; moved: boolean } | null = null;
+    const free = (t: EventTarget | null) => !!(t as Element)?.matches?.('.arena, .arena__bg, .arena__stage, .arena__bar, .arena__look');
+    addEventListener('pointerdown', (e) => {
+      if (!this.inside || !free(e.target)) return;
+      drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch, moved: false };
+      document.documentElement.classList.add('is-looking');
+    });
+    const ndc = new THREE.Vector2();
+    const pickAt = (e: PointerEvent) => {
+      if (!this.room || !dishClicks()) return null;
+      ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      return this.room.pick(ndc, this.camera);
+    };
+    addEventListener('pointermove', (e) => {
+      if (!drag && this.inside && this.room) {
+        const id = free(e.target) ? pickAt(e) : null;
+        this.room.hover(id);
+        document.documentElement.classList.toggle('is-dish', !!id);
+      }
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      this.yaw = THREE.MathUtils.clamp(drag.yaw + dx * 0.005, -2.4, 2.4);
+      this.pitch = THREE.MathUtils.clamp(drag.pitch - dy * 0.004, -0.55, 0.75);
+    });
+    const end = (e: PointerEvent) => {
+      if (!drag) return;
+      if (!drag.moved && e.type === 'pointerup') { const id = pickAt(e); if (id) dishClicks()?.(id); }
+      drag = null; setTimeout(() => document.documentElement.classList.remove('is-looking'), 0); };
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+  }
+
+  selectDish(id: string | null) { this.room?.select(id); }
+
+  /** Does the current station have a house to walk into? */
+  get hasHouse() { return !!(this.room && this.stations[this.index]?.comp?.door); }
+
+  private veil(to: number, duration: number) {
+    return new Promise<void>((res) => gsap.to(this.fade, { opacity: to, duration, ease: 'power1.inOut', onComplete: () => res() }));
+  }
+
+  /** Play: walk up to the lit doorway, step through, and sit down at the table inside. */
+  async enterHouse() {
+    const st = this.stations[this.index];
+    const door = st?.comp?.door;
+    if (!this.room || !door || this.inside) return;
+    if (reducedMotion) {
+      await this.veil(1, 0.25);
+    } else {
+      this.walkFrom.pos.copy(this.camera.position);
+      this.walkFrom.look.copy(this.look);
+      gsap.killTweensOf(this.walk);
+      this.walk.k = 0;
+      await new Promise<void>((res) => {
+        // the first step starts at once: no rise, no glide, straight towards the door
+        gsap.to(this.walk, { k: 1, duration: 2.1, ease: 'sine.inOut', onComplete: () => res() });
+        gsap.to(this.fade, { opacity: 1, duration: 0.4, delay: 1.75, ease: 'power1.in' });
+      });
+    }
+    this.inside = true;
+    this.renderPass.scene = this.room.scene;
+    this.settle.k = reducedMotion ? 1 : 0;
+    if (!reducedMotion) gsap.to(this.settle, { k: 1, duration: 2.2, ease: 'power3.out' });
+    await this.veil(0, reducedMotion ? 0.25 : 0.8);
+  }
+
+  /** Back out through the door into the desert night. */
+  async leaveHouse(onDark?: () => void) {
+    if (!this.inside) { onDark?.(); return; }
+    await this.veil(1, 0.35);
+    onDark?.();
+    this.inside = false;
+    this.walk.k = 0;
+    this.yaw = this.pitch = 0;
+    this.room?.select(null); this.room?.hover(null);
+    this.stations.forEach((st) => st.comp?.door?.open(0)); // the carpet falls closed behind us
+    this.renderPass.scene = this.scene;
+    // stand back where we were, outside
+    this.camera.position.set(this.rig.x, CAM_Y, this.rig.z);
+    await this.veil(0, 0.6);
   }
 
   private resize = () => {
@@ -333,6 +473,8 @@ export class Hero {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsed();
     const m = reducedMotion ? 0 : 1;
+    if (this.inside && this.room) { this.frameRoom(t, m); return; }
+    if (this.camera.fov !== 30) { this.camera.fov = 30; this.camera.updateProjectionMatrix(); }
     for (const s of this.stations) {
       // only animate what can be seen
       const dist = this.rig.z - s.z;
@@ -373,10 +515,58 @@ export class Hero {
     this.camera.position.x += (tx - this.camera.position.x) * 0.05;
     this.camera.position.y += (ty - this.camera.position.y) * (this.rig.lift > 0.01 ? 0.25 : 0.05);
     this.camera.position.z = this.rig.z;
-    this.camera.lookAt(this.camera.position.x * 0.6 + this.rig.x * 0.4, 1.15 + this.rig.lift * 1.2, this.rig.z - CAM_D);
+    this.look.set(this.camera.position.x * 0.6 + this.rig.x * 0.4, 1.15 + this.rig.lift * 1.2, this.rig.z - CAM_D);
+    // Play: walk up to the doorway (a gentle step rhythm), looking in through it
+    const door = this.stations[this.index]?.comp?.door;
+    if (this.walk.k > 0 && door) {
+      const st = this.stations[this.index];
+      const dp = door.pos.clone().applyMatrix4(st.group.matrixWorld);
+      const e = this.walk.k;
+      const to = dp.clone().addScaledVector(door.dir, 0.35).setY(Math.min(1.45, door.pos.y + door.height * 0.15));
+      this.camera.position.lerpVectors(this.walkFrom.pos, to, e);
+      this.camera.position.y += Math.abs(Math.sin(e * Math.PI * 5)) * 0.03 * (1 - e) * m;
+      const inLook = dp.clone().addScaledVector(door.dir, -3).setY(to.y);
+      this.look.lerpVectors(this.walkFrom.look, inLook, e);
+      // the door carpet swings open as we come close
+      door.open(THREE.MathUtils.smoothstep(e, 0.45, 0.85));
+    }
+    this.camera.lookAt(this.look);
     this.composer.render();
     this.raf = requestAnimationFrame(this.frame);
   };
+
+  /** Inside: seated across the low table; the table sits left of the task card (or above it on a phone). */
+  private frameRoom(t: number, m: number) {
+    const r = this.room!;
+    r.update(t, 1 / 60);
+    if (this.camera.fov !== 44) { this.camera.fov = 44; this.camera.updateProjectionMatrix(); } // a wider eye for a room
+    const k = this.settle.k;
+    const portrait = this.camera.aspect < 1;
+    const seat = r.seat.clone();
+    if (portrait) seat.set(0, 1.45, 2.4);
+    // stepping in: from the doorway behind, down onto the cushion
+    seat.z += (1 - k) * 1.4; seat.y += (1 - k) * 0.35;
+    seat.x += this.mouse.x * 0.18 * m + Math.sin(t * 0.21) * 0.02 * m;
+    seat.y += -this.mouse.y * 0.08 * m + Math.sin(t * 0.33) * 0.012 * m;
+    this.camera.position.copy(seat);
+    // aim to the right of the table, so it sits in the left part of the screen beside the card
+    const dist = seat.distanceTo(r.table);
+    const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * dist;
+    const look = r.table.clone();
+    if (portrait) look.y -= half * 0.5; // phone: the table in the top part, the card below
+    else look.x += half * this.camera.aspect * 0.42;
+    // turn the head (drag): rotate the view direction around the seat
+    if (this.yaw || this.pitch) {
+      const d = look.sub(seat);
+      const len = d.length();
+      const yaw0 = Math.atan2(d.x, -d.z), pitch0 = Math.asin(d.y / len);
+      const yw = yaw0 + this.yaw, pt = THREE.MathUtils.clamp(pitch0 + this.pitch, -1.2, 1.2);
+      look.set(Math.sin(yw) * Math.cos(pt), Math.sin(pt), -Math.cos(yw) * Math.cos(pt)).multiplyScalar(len).add(seat);
+    }
+    this.camera.lookAt(look);
+    this.composer.render();
+    this.raf = requestAnimationFrame(this.frame);
+  }
 
   start() { if (this.running) return; this.running = true; this.clock.reset(); this.frame(); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }

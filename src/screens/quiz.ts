@@ -13,6 +13,7 @@ import { sfx } from '../ui/sound';
 import { ar, en } from '../ui/ar';
 import { awardFrom, type Team } from '../game/teams';
 import { reducedMotion } from '../state';
+import { houseDoor, leaveHouse } from '../game/house';
 
 export interface PickQ { kind: 'pick'; image?: string; prompt: () => HTMLElement[]; options: { node: () => HTMLElement; correct: boolean }[]; after?: () => HTMLElement[] }
 export interface GapQ { kind: 'gap'; before: string; after: string; options: string[]; answer: string; english: string }
@@ -373,13 +374,23 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     return card;
   }
 
-  /** Open the game page: the desert blurs away behind it and the first task rises. */
-  function play() {
-    if (arena) return;
+  /** Open the game page: walk into the station's house and sit at its table (or, without
+   *  the 3D scene, the desert blurs away); then the first task rises. */
+  let entering = false;
+  async function play() {
+    if (arena || entering) return;
     mode = 'arena';
     i = 0;
     sfx.whoosh();
-    arena = h('div', 'arena');
+    document.documentElement.classList.add('in-arena');
+    const house = houseDoor();
+    if (house) {
+      entering = true;
+      await house.enterHouse();
+      entering = false;
+      if (mode !== 'arena' || arena) return;
+    }
+    arena = h('div', house ? 'arena arena--room' : 'arena');
     const bar_ = h('header', 'arena__bar');
     const glyph = h('span', 'arena__glyph', o.glyph); glyph.lang = 'ar';
     const title = h('h2', 'arena__title', o.label);
@@ -391,6 +402,7 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     stage = h('main', 'arena__stage');
     stage.append(buildCard());
     arena.append(h('div', 'arena__bg'), bar_, stage);
+    if (house) arena.append(h('p', 'arena__look', 'Drag to look around'));
     document.body.append(arena);
     document.documentElement.classList.add('in-arena');
     render(false);
@@ -406,8 +418,8 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     if (!a) { after?.(); return; }
     arena = null;
     stopClock();
-    document.documentElement.classList.remove('in-arena');
-    const finish = () => { a.remove(); after?.(); };
+    // back out of the house; the desert page returns while the screen is dark
+    const finish = () => { a.remove(); leaveHouse(() => document.documentElement.classList.remove('in-arena')).then(() => after?.()); };
     if (reducedMotion) finish();
     else gsap.to(a, { opacity: 0, duration: 0.5, ease: 'power2.in', onComplete: finish });
     if (mode !== 'complete') mode = 'landing';
@@ -488,13 +500,18 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       landing.append(m1, m2, m3, m4);
       root.append(landing);
     },
-    unmount() { stopClock(); arena?.remove(); arena = null; document.documentElement.classList.remove('in-arena'); },
+    unmount() { stopClock(); arena?.remove(); arena = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
     onKey(e) {
       const k = e.key.toLowerCase();
+      if (entering) return true; // walking in: wait
       if (mode !== 'arena') {
         if (k === 'enter' || (k === ' ' && mode === 'landing')) { mode = 'landing'; play(); return true; }
         if (k === 'escape') return false;
-        if (['arrowright', 'arrowdown', 'pagedown'].includes(k)) return mode === 'landing' ? step() : (closeArena(), false);
+        if (['arrowright', 'arrowdown', 'pagedown'].includes(k)) {
+          if (mode === 'landing') return step();
+          if (arena) { step(true); return true; } // walk out of the house first, then fly on
+          return false;
+        }
         return false;
       }
       if (k === 'escape') { closeArena(); return true; }
@@ -507,10 +524,11 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       return false;
     },
     canLeave(dir) {
+      if (entering) return false;
       if (mode === 'arena') { if (dir > 0) step(); return false; }
       if (dir < 0) return true;
       if (mode === 'landing') { step(); return false; }
-      closeArena();
+      if (arena) { step(true); return false; } // walk out first, then fly on
       return true;
     },
   };

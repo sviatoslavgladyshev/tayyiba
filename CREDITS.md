@@ -14,7 +14,7 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | Modern Bedouin Tent | Jamil_Khalili | https://sketchfab.com/3d-models/7116751ea8244385ac9837bc919db50b | Bedouin tent (intro) |
 | Tent Arab | omarme37 | https://sketchfab.com/3d-models/f3bb254a2fbe449e9450fe999a538d0a | Majlis tent (awards) |
 | Fire Pit | Meerschaum Digital | https://sketchfab.com/3d-models/9490039432e94536b05ac5bd3406ed61 | Fire pit |
-| Desert Mud Concrete House Lowpoly | 00amza | https://sketchfab.com/3d-models/bd4917fa72c84e41aa1e5299871f1b2e | Mud house |
+| Desert Mud Concrete House Lowpoly | 00amza | https://sketchfab.com/3d-models/bd4917fa72c84e41aa1e5299871f1b2e | The houses at each station (three of the set's houses, split into separate files) |
 
 ## Poly Haven (CC0, public domain), https://polyhaven.com
 | Asset | Authors | Used for |
@@ -28,8 +28,18 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | namaqualand_boulder_05 | Jenelle van Heerden, Dario Barresi | Boulders |
 | sand_01 (texture) | Rob Tuytel | Dune sand |
 | rogland_clear_night (HDRI) | Greg Zaal | Faint reflections on metal only |
+| chinese_tea_table | Kirill Sannikov | The low table in the house |
+| lantern_chandelier_01 | Kirill Sannikov | The hanging lantern in the house |
+| throw_pillows_01 | Serhii Khromov | Cushions on the majlis seating |
+| brass_pot_01 | Rico Cilliers | Brass pot |
+| brass_goblets | Tina | Cups on the table |
+| carved_wooden_plate | Jan Martens | Plate on the table |
+| wooden_bowl_01 | Oliver Harries | Bowl on the table |
+| food_pomegranate_01 | Oliver Harries | Pomegranates |
+| clay_plaster (texture) | Amal Kumar | Walls of the house |
+| clay_floor_001 (texture) | Dimitrios Savva, Rico Cilliers | Floor of the house |
 
-Fire, smoke, embers, stars, blowing sand, footprints, numerals, the pearl and the gold coin are made in code.
+The Sadu-weave rug and door carpets, the floor cushions, the window lattice, fire, smoke, embers, stars, blowing sand, footprints, numerals, the pearl and the gold coin are made in code.
 
 ## Food photos: Wikimedia Commons
 Cropped to 4:3 and resized; otherwise unchanged. CC BY-SA images remain under CC BY-SA.
