@@ -85,6 +85,11 @@ class TokenLayer {
   private bumps = new Map<HTMLElement, number>();
   private last = performance.now();
   private spin = 0;
+  /** The token elements and their (inherited) opacity, re-read a few times a second, not every frame:
+   *  reading styles every frame made the browser recompute the whole page's style, 60 times a second. */
+  private seen: { el: HTMLElement; op: number }[] = [];
+  private scanAt = 0;
+  private drew = true;
 
   constructor() {
     const canvas = document.createElement('canvas');
@@ -93,7 +98,7 @@ class TokenLayer {
     document.body.append(canvas);
     document.documentElement.classList.add('has-tokens');
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -107,10 +112,22 @@ class TokenLayer {
     requestAnimationFrame(loop);
   }
 
-  private resize() {
-    const w = innerWidth, h = innerHeight;
+  private resize() { this.region = ''; }
+
+  /** The canvas covers only where tokens are (the score corner, a results row), not the whole screen:
+   *  a full-screen see-through layer cost the browser a fifth of its frame rate. A flight gets the full screen. */
+  private region = '';
+  private fitTo(x: number, y: number, w: number, h: number) {
+    const q = 48; // snapped, so small movements do not resize the canvas
+    x = Math.max(0, Math.floor(x / q) * q); y = Math.max(0, Math.floor(y / q) * q);
+    w = Math.min(innerWidth - x, Math.ceil(w / q + 1) * q); h = Math.min(innerHeight - y, Math.ceil(h / q + 1) * q);
+    const key = `${x},${y},${w},${h}`;
+    if (key === this.region || w <= 0 || h <= 0) return;
+    this.region = key;
+    const c = this.renderer.domElement;
+    Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, right: 'auto', bottom: 'auto' });
     this.renderer.setSize(w, h, false);
-    Object.assign(this.camera, { left: 0, right: w, top: 0, bottom: -h });
+    Object.assign(this.camera, { left: x, right: x + w, top: -y, bottom: -(y + h) });
     this.camera.updateProjectionMatrix();
   }
 
@@ -137,7 +154,10 @@ class TokenLayer {
     this.last = now;
     this.spin += dt * (reducedMotion ? 0 : 0.9);
     const used: Record<TokenKind, number> = { gold: 0, pearl: 0 };
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const place = (kind: TokenKind, r: DOMRect, scale: number, extraSpin = 0) => {
+      const pad = Math.max(r.width, r.height) * 0.9; // room for the bump
+      x0 = Math.min(x0, r.left - pad); y0 = Math.min(y0, r.top - pad); x1 = Math.max(x1, r.right + pad); y1 = Math.max(y1, r.bottom + pad);
       const o = this.get(kind, used[kind]++);
       o.visible = true;
       o.position.set(r.left + r.width / 2, -(r.top + r.height / 2), 0);
@@ -145,19 +165,25 @@ class TokenLayer {
       // the coin sways to catch the light (a full turn would show its thin edge); the pearl turns
       o.rotation.set(0.25, (kind === 'gold' ? Math.sin(this.spin * 0.8 + r.left * 0.01) * 0.75 : this.spin + r.left * 0.01) + extraSpin, 0);
     };
-    document.querySelectorAll<HTMLElement>('[data-token]').forEach((el) => {
+    if (now - this.scanAt > 250) {
+      this.scanAt = now;
+      this.seen = [];
+      document.querySelectorAll<HTMLElement>('[data-token]').forEach((el) => {
+        const vis = (el as HTMLElement & { checkVisibility?: (o: object) => boolean }).checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
+        if (!vis) return;
+        // fade with the nearest faded ancestor: approximate by skipping very faint ones
+        let op = 1;
+        for (let e: HTMLElement | null = el; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+        if (op >= 0.35) this.seen.push({ el, op });
+      });
+    }
+    for (const { el } of this.seen) {
       const r = el.getBoundingClientRect();
-      if (r.width < 2 || r.bottom < 0 || r.top > innerHeight) return;
-      const vis = (el as HTMLElement & { checkVisibility?: (o: object) => boolean }).checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
-      if (!vis) return;
-      // fade with the nearest faded ancestor: approximate by skipping very faint ones
-      let op = 1;
-      for (let e: HTMLElement | null = el; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
-      if (op < 0.35) return;
+      if (r.width < 2 || r.bottom < 0 || r.top > innerHeight) continue;
       const b = this.bumps.get(el);
       const k = b ? Math.max(0, 1 - (now - b) / 700) : 0;
       place(el.dataset.token as TokenKind, r, 1 + Math.sin(k * Math.PI) * 0.6, k * 9);
-    });
+    }
     (['gold', 'pearl'] as TokenKind[]).forEach((k) => this.pool[k].slice(used[k]).forEach((o) => (o.visible = false)));
     // flights: an arc with a spin, easing in and out
     this.flights = this.flights.filter((f) => {
@@ -173,6 +199,12 @@ class TokenLayer {
       if (f.t >= 1) { f.done(); return false; }
       return true;
     });
+    // nothing to show (and nothing shown last frame): leave the canvas alone
+    const any = used.gold + used.pearl + this.flights.length > 0;
+    if (!any && !this.drew) return;
+    if (this.flights.length) this.fitTo(0, 0, innerWidth, innerHeight);
+    else if (any) this.fitTo(x0, y0, x1 - x0, y1 - y0);
+    this.drew = any;
     this.renderer.render(this.scene, this.camera);
   }
 }

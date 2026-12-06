@@ -2,12 +2,12 @@
 // glyph standing on the sand with its own small scene behind it (compositions.ts).
 // Scrolling to the next chapter flies the camera forward THROUGH quiver trees, rocks
 // and animals to the next station. Haze hides what is ahead until you arrive.
-// Real assets: Poly Haven (CC0) scans + sand + night-sky HDRI, Khronos Fox, three.js birds.
+// Real assets: Poly Haven (CC0) scans + sand, Khronos Fox, three.js birds.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { campFire } from './fire';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buryInSand, sandBurst, type Reveal } from './reveal';
 import { SandMarks, Caravan } from './agents';
 import { duneHeight } from './terrain';
@@ -48,7 +48,6 @@ import camelUrl from '../assets/models/camel.glb?url';
 import fennecUrl from '../assets/models/fennec.glb?url';
 import gazelleUrl from '../assets/models/gazelle.glb?url';
 import manUrl from '../assets/models/bedouin_man.glb?url';
-import hdrUrl from '../assets/hdri/rogland_clear_night_1k.hdr?url';
 import sandColUrl from '../assets/textures/sand_01_Diffuse.jpg?url';
 import sandNorUrl from '../assets/textures/sand_01_nor_gl.jpg?url';
 import sandRghUrl from '../assets/textures/sand_01_Rough.jpg?url';
@@ -105,7 +104,7 @@ interface Station {
   glyph: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null;
   glyphW: number;
   comp: Composition | null;
-  light: THREE.PointLight | null;   // the numeral's glow (none on the intro: the fire lights it)
+  light: THREE.Object3D | null;   // where the numeral's glow comes from (one shared light moves there) (none on the intro: the fire lights it)
   reveal: Reveal;                   // 0 buried in sand → 1 uncovered
   burst: { value: number } | null;  // seconds since the sand started blowing off (−1 = idle)
   z: number;
@@ -140,6 +139,8 @@ export class Hero {
   /** While the models load, the camp fire burns small and grows with the progress. */
   private loaderFire: ReturnType<typeof campFire> | null = null;
   private loadK = 0;
+  /** One light for the numerals: it sits at whichever numeral is showing (five real lights cost every pixel). */
+  private glyphLight = new THREE.PointLight('#ffeedd', 0, 0, 2);
   /** The numerals' shine: it rises with the loading, so they light up as the desert arrives. */
   private glow = 0;
   /** Adaptive resolution: the pixel ratio drops when frames get slow, and comes back when they are fast. */
@@ -167,7 +168,7 @@ export class Hero {
   ready: Promise<void>;
 
   constructor(private canvas: HTMLCanvasElement, specs: StationSpec[]) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(this.pr);
     this.propsReady = new Promise((r) => (this.propsResolve = r));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -179,6 +180,7 @@ export class Hero {
     // All other light comes from the scene itself: each numeral glows, the camp fires burn.
     const moon = new THREE.DirectionalLight('#a4a6ae', 0.26);
     moon.position.copy(MOON_DIR).multiplyScalar(10); // moonlight comes from where the moon is
+    this.scene.add(this.glyphLight);
     this.scene.add(moon, new THREE.HemisphereLight('#1b1d24', '#0c0a08', 0.25));
     this.marks = new SandMarks(this.lights);
     this.scene.add(this.marks.object);
@@ -206,7 +208,7 @@ export class Hero {
       glyph.renderOrder = 2;
       group.add(glyph);
       // The numeral is the light source: a warm-white glow on the sand around it.
-      const light = new THREE.PointLight('#ffeedd', 4.5, 0, 2);
+      const light = new THREE.Object3D();
       light.position.set(0, h * 0.42, 0.25);
       group.add(light);
       const st: Station = { spec, group, glyph, glyphW: w, comp: null, light, reveal: { value: 0 }, burst: null, z: -i * GAP, x: 0 };
@@ -245,7 +247,10 @@ export class Hero {
     this.composer = new EffectComposer(this.renderer);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
-    this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.4, 0.9)); // flame + a faint halo
+    const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.4, 0.9); // flame + a faint halo
+    const bloomSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (w: number, h: number) => bloomSize(Math.round(w / 2), Math.round(h / 2)); // a glow is soft: half size is plenty
+    this.composer.addPass(bloom);
     this.composer.addPass(new OutputPass());
 
     // a black veil for stepping through a doorway
@@ -275,15 +280,15 @@ export class Hero {
 
   private async load() {
     // ① first, only what the camp at the start needs: the fire grows while these arrive
-    const [hdr, firePit, dallah, man, tent, boulder1, camel, fennec] = await Promise.all([
-      new HDRLoader().loadAsync(hdrUrl), loadGLB(firePitUrl), loadGLB(dallahUrl), loadGLB(manUrl), loadGLB(tentUrl),
+    const [firePit, dallah, man, tent, boulder1, camel, fennec] = await Promise.all([
+      loadGLB(firePitUrl), loadGLB(dallahUrl), loadGLB(manUrl), loadGLB(tentUrl),
       loadGLB(boulder1Url), loadGLB(camelUrl), loadGLB(fennecUrl),
     ]);
-    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    // reflections: a generated soft room, kept very faint (night: only a hint on the brass); no sky file to download
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    this.scene.environmentIntensity = 0.06; // night: only a hint of reflection on the brass
-    hdr.dispose(); pmrem.dispose();
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.02;
+    pmrem.dispose();
 
     const assets = {
       boulder1: boulder1.scene, dallah: dallah.scene, tent: tent.scene, firePit: firePit.scene,
@@ -346,16 +351,42 @@ export class Hero {
     // the furniture of the insides comes after (nobody walks in before the desert is up)
     this.roomProps = await loadProps();
     this.propsResolve(this.roomProps);
-    // then, quietly, build every inside (one per step) so walking in never waits
-    for (const st of this.stations) {
-      const key = st.comp?.door?.interior;
-      if (!key || this.rooms.has(key)) continue;
-      await new Promise((r) => setTimeout(r, 400));
-      if (this.rooms.has(key)) continue;
-      const room = new Room(this.roomProps!, this.renderer, INTERIORS[key] ?? INTERIORS['house-red']);
-      this.rooms.set(key, room);
-      await this.renderer.compileAsync(room.scene, this.camera).catch(() => {});
-    }
+    // (each inside is then built while the camera rests at its step: see prebuild)
+  }
+
+  /** Build this step's inside while we stand at its door reading (never during a flight), so Play never waits. */
+  private building = false;
+  private prebuild() {
+    if (this.building || !this.roomProps || this.inside || gsap.isTweening(this.rig)) return;
+    const key = this.stations[this.index]?.comp?.door?.interior;
+    if (!key || this.rooms.has(key)) return;
+    this.building = true;
+    const go = async () => {
+      if (!this.rooms.has(key) && !gsap.isTweening(this.rig)) {
+        const room = new Room(this.roomProps!, this.renderer, INTERIORS[key] ?? INTERIORS['house-red']);
+        this.rooms.set(key, room);
+        await this.renderer.compileAsync(room.scene, this.camera).catch(() => {});
+        this.upload(room.scene);
+      }
+      this.building = false;
+    };
+    const idle = (globalThis as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback;
+    if (idle) idle(() => void go(), { timeout: 1500 }); else setTimeout(() => void go(), 300);
+  }
+
+  /** Draw a scene once, off screen, with nothing culled: every mesh's buffers and textures go to the GPU
+   *  now, not on the frame it first comes into view (that first draw was the stutter mid-flight). */
+  private upload(scene: THREE.Scene) {
+    const rt = new THREE.WebGLRenderTarget(4, 4);
+    const culled: THREE.Object3D[] = [], hidden: THREE.Object3D[] = [];
+    scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } if (!o.visible && ((o as THREE.Mesh).isMesh)) { hidden.push(o); o.visible = true; } });
+    const prev = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(rt);
+    this.renderer.render(scene, this.camera);
+    this.renderer.setRenderTarget(prev);
+    culled.forEach((o) => (o.frustumCulled = true));
+    hidden.forEach((o) => (o.visible = false));
+    rt.dispose();
   }
 
   /** A station's scene: built, buried in sand, ready to be uncovered when the camera arrives. */
@@ -391,6 +422,7 @@ export class Hero {
     this.scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
     try { await this.renderer.compileAsync(this.scene, this.camera); } catch { this.renderer.compile(this.scene, this.camera); }
     culled.forEach((o) => (o.frustumCulled = true));
+    this.upload(this.scene);
     if (this.room) {
       this.room.scene.traverse((o) => {
         const m = (o as THREE.Mesh).material;
@@ -597,6 +629,11 @@ export class Hero {
 
   private resize = () => {
     const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
+    const cap = Math.min(devicePixelRatio, 1.5, Math.max(0.75, Math.sqrt(2.3e6 / (w * h)))); // ≈ 2.3 million pixels at most
+    if (cap !== this.prMax) {
+      this.prMax = cap;
+      if (this.pr > cap || this.pr === 0) { this.pr = cap; this.renderer.setPixelRatio(cap); this.composer?.setPixelRatio(cap); }
+    }
     this.renderer.setSize(w, h, false);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
@@ -613,6 +650,7 @@ export class Hero {
     const t = this.clock.getElapsed();
     const m = reducedMotion ? 0 : 1;
     if (t > 4) this.adapt(dt);
+    if (!this.building && this.roomProps && (this.clock.getElapsed() % 1) < dt) this.prebuild(); // about once a second
     if (this.inside && this.room) { this.frameRoom(t, m, dt); return; }
     if (this.camera.fov !== 30) { this.camera.fov = 30; this.camera.updateProjectionMatrix(); }
     // the camp fire is the loading bar: it starts as a small flame and grows with every model that
@@ -658,11 +696,12 @@ export class Hero {
     // Feed the light sources (numerals, fires) to the sand/dust shaders.
     let k = 0;
     const wp = new THREE.Vector3();
+    let bestVis = 0;
     for (const s of this.stations) {
       const vis = s.glyph ? s.glyph.material.opacity : 1;
       // (never toggle .visible on lights: that recompiles every shader and stutters)
       if (s.light && s.glyph) {
-        s.light.intensity = 4.8 * vis * vis * this.glow; // (its light on the sand comes last, softly)
+        if (vis > bestVis) { bestVis = vis; s.light.getWorldPosition(this.glyphLight.position); this.glyphLight.intensity = 4.8 * vis * vis * this.glow; } // (its light comes last, softly)
         if (k < MAX_LIGHTS) this.lights.value[k++].set(...s.light.getWorldPosition(wp).toArray(), 0.55 * vis);
       }
       const fire = s.comp?.light;
@@ -673,6 +712,7 @@ export class Hero {
       }
     }
     if (lf && lf.group.parent === this.scene && k < MAX_LIGHTS) { this.lights.value[k++].set(...lf.light.getWorldPosition(wp).toArray(), 0.07 * lf.light.intensity); }
+    if (!bestVis) this.glyphLight.intensity = 0;
     for (; k < MAX_LIGHTS; k++) this.lights.value[k].set(0, -100, 0, 0);
     this.caravan?.update(dt * m);
     this.marks.update(t);

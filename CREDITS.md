@@ -27,7 +27,6 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | namaqualand_boulder_02 | Greg Zaal, Rico Cilliers | Boulders |
 | namaqualand_boulder_05 | Jenelle van Heerden, Dario Barresi | Boulders |
 | sand_01 (texture) | Rob Tuytel | Dune sand |
-| rogland_clear_night (HDRI) | Greg Zaal | Faint reflections on metal only |
 | chinese_tea_table | Kirill Sannikov | The low table in the house |
 | lantern_chandelier_01 | Kirill Sannikov | The hanging lantern in the house |
 | throw_pillows_01 | Serhii Khromov | Cushions on the majlis seating |

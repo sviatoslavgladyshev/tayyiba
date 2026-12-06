@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node tools/check-arabic.mjs",
     "preview": "vite preview",
-    "check-arabic": "node tools/check-arabic.mjs"
+    "check-arabic": "node tools/check-arabic.mjs",
+    "build:pages": "tsc --noEmit && vite build --mode pages && node tools/check-arabic.mjs",
+    "deploy:pages": "sh tools/deploy-pages.sh"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.0",
