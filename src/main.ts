@@ -70,16 +70,28 @@ function webglOK() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
+// the loading screen: black with one thin line, until the home scene is ready (never more than 12 s)
+let homeDone!: () => void;
+const home = new Promise<void>((r) => (homeDone = r));
+chapters.gate = Promise.race([home, new Promise((r) => setTimeout(r, 12000))]);
+const bar = document.querySelector('.veil__bar') as HTMLElement;
+let booting = true;
+home.then(() => { booting = false; bar.style.setProperty('--p', '1'); });
+
 async function applyPower() {
   const gl = webglOK();
   if (!gl) console.warn('Tayyiba: this browser has no WebGL2, so the 3D desert is off. Open the page in Chrome, Safari or Firefox.');
   const off = settings.lowPower || !gl;
   document.documentElement.dataset.gl = off ? 'off' : 'on';
-  if (off) { hero?.stop(); chapters.setHero(null); setHouseDoor(null); return; }
+  if (off) { hero?.stop(); chapters.setHero(null); setHouseDoor(null); homeDone(); return; }
   if (!hero) {
     await document.fonts.load('700 100px Amiri');
     const { Hero } = await import('./scene/hero');
     hero = new Hero(canvas, list.map((c) => ({ id: c.id, glyph: c.glyph, side: c.hero === 'side' })));
+    const h = hero;
+    h.home.then(() => setTimeout(homeDone, 350)); // (a few frames on screen first, so it appears settled)
+    const tick = () => { if (!booting) return; bar.style.setProperty('--p', String(0.08 + 0.85 * h.progress)); requestAnimationFrame(tick); };
+    tick();
   }
   chapters.setHero(hero);
   setHouseDoor(hero);

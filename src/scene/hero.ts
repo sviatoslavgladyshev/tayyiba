@@ -166,11 +166,17 @@ export class Hero {
   private camLook = new THREE.Vector3();
   private camFresh = true;
   ready: Promise<void>;
+  /** The home scene (the camp) is loaded, compiled and on screen: the loading screen may go. */
+  home: Promise<void>;
+  private homeResolve!: () => void;
+  /** 0 → 1 while the camp's models arrive. */
+  get progress() { return Math.min(1, loaded / 7); }
 
   constructor(private canvas: HTMLCanvasElement, specs: StationSpec[]) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(this.pr);
     this.propsReady = new Promise((r) => (this.propsResolve = r));
+    this.home = new Promise((r) => (this.homeResolve = r));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.setClearColor(HAZE);
     // Linear haze: everything near the current station is clear; the next station is hidden.
@@ -308,7 +314,11 @@ export class Hero {
     await this.warmUp();
     intro.forEach((st) => this.collectDrawn(st.group));
     this.loadK = 1;
-    this.uncover(this.index, 0.8);
+    // the home scene is there whole when the loading screen lifts (no sand to blow off it)
+    const cur = this.stations[this.index];
+    if (cur && !cur.spec.glyph && cur.comp) { cur.reveal.value = 1; cur.comp.onReveal?.(1); }
+    else this.uncover(this.index, 0.8);
+    this.homeResolve();
 
     // ② then the rest of the desert, while the camp is already alive: each scene rises
     //    out of the sand when the camera reaches it

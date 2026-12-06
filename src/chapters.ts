@@ -23,6 +23,8 @@ export interface Chapter {
 export class Chapters {
   index = -1;
   private busy = false;
+  /** The first screen is shown only once this settles (the home scene loaded), so it appears whole. */
+  gate: Promise<unknown> = Promise.resolve();
   private root = document.querySelector('#stage') as HTMLElement;
   private veil = document.querySelector('#veil') as HTMLElement;
   private veilText = document.querySelector('#veil-text') as HTMLElement;
@@ -72,6 +74,7 @@ export class Chapters {
       flight.then(() => (this.busy = false));
       return;
     }
+    if (first) { await this.gate; this.veil.classList.remove('is-booting'); }
     if (reducedMotion) {
       gsap.set(this.veil, { opacity: 0, pointerEvents: 'none' });
     } else {
