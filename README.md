@@ -1,11 +1,22 @@
 # طيبة · Tayyiba
 
-A 5-minute class game for Elementary Arabic 1: Arab hospitality and food, at night in the UAE desert.
-Made by Sviatoslav Gladyshev. © 2026. All rights reserved.
+[Play Tayyiba on GitHub Pages](https://sviatoslavgladyshev.github.io/tayyiba/)
 
-You fly through a desert camp between six stations: Intro, The Collection, Match the dish,
-Describe it, Speed majlis and Awards. Each station has its own 3D scene, with a fire, a
-Bedouin tent, camels, fennecs and gazelles.
+Tayyiba is a five-minute classroom game for Elementary Arabic 1. It uses food and Arab
+hospitality to review vocabulary and basic grammar. An animated 3D camera carries the class
+between six stations in a UAE desert camp at night.
+
+1. **Intro** sets the scene and introduces the game.
+2. **The Collection** lets students browse Arabic vocabulary with English glosses.
+3. **Match the dish** asks students to pair food photos with their Arabic names.
+4. **Describe it** practices grammar through fill-in-the-blank questions and sentence building.
+5. **Speed majlis** gives students eight seconds per true-or-false card.
+6. **Awards** shows the final scores for Team Gold and Team Pearl.
+
+The presenter leads the game from one screen, awards points, and can toggle English glosses,
+Arabic vowel marks, sound, and a low-power mode.
+
+Made by Sviatoslav Gladyshev. © 2026. All rights reserved.
 
 ## Run
 
