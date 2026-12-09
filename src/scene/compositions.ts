@@ -668,7 +668,7 @@ function skyline() {
   // the fireworks: a panel of sky behind everything else, showing the canvas they are drawn on
   const fwTex = new THREE.CanvasTexture(sky.canvas); fwTex.colorSpace = THREE.SRGBColorSpace;
   const fw = new THREE.Mesh(new THREE.PlaneGeometry(50, 22), new THREE.MeshBasicMaterial({
-    map: fwTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+    map: fwTex, color: '#b8b8b8', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
   fw.position.set(0, 9, -3); fw.renderOrder = -1; g.add(fw);
   sky.onFrame = () => { fwTex.needsUpdate = true; };
   g.scale.setScalar(1.15);

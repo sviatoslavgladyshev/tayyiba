@@ -29,7 +29,9 @@ export function startFireworks(): { stop(): void } {
   const cv = sky.canvas;
   const x = cv.getContext('2d')!;
   const w = cv.width, h = cv.height;
-  x.clearRect(0, 0, w, h);
+  // drawn on black, shown with additive blending: black adds no light, so there are no edges or halos
+  const blank = () => { x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); };
+  blank();
 
   const sparks: Spark[] = [];
   const flashes: Flash[] = [];
@@ -46,7 +48,7 @@ export function startFireworks(): { stop(): void } {
       burst: pick<Burst>(['peony', 'peony', 'willow', 'ring', 'glitter']) });
   };
   const explode = (bx: number, by: number, type: Burst) => {
-    flashes.push({ x: bx, y: by, age: 0, r: 40 + Math.random() * 30 });
+    flashes.push({ x: bx, y: by, age: 0, r: 14 + Math.random() * 8 });
     const rgb = type === 'willow' ? GOLD : pick(PALETTE), rgb2 = pick(PALETTE);
     const n = type === 'ring' ? 60 : 90 + Math.floor(Math.random() * 50);
     const speed = (type === 'willow' ? 70 : 95) + Math.random() * 45;
@@ -68,7 +70,7 @@ export function startFireworks(): { stop(): void } {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (document.hidden) return;
     // the old frame fades slowly: every spark leaves a streak behind it
-    x.globalCompositeOperation = 'destination-out';
+    x.globalCompositeOperation = 'source-over';
     x.fillStyle = `rgba(0,0,0,${Math.min(1, 7 * dt)})`;
     x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = 'lighter';
@@ -81,7 +83,7 @@ export function startFireworks(): { stop(): void } {
       if (f.age > 0.25) { flashes.splice(i, 1); continue; }
       const k = 1 - f.age / 0.25;
       const g = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-      g.addColorStop(0, `rgba(255,245,225,${0.5 * k})`); g.addColorStop(1, 'rgba(255,220,180,0)');
+      g.addColorStop(0, `rgba(255,240,215,${0.22 * k})`); g.addColorStop(1, 'rgba(255,220,180,0)');
       x.fillStyle = g; x.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
@@ -110,14 +112,14 @@ export function startFireworks(): { stop(): void } {
       x.beginPath(); x.moveTo(s.px, s.py); x.lineTo(s.x, s.y); x.stroke();
     }
     sky.onFrame?.();
-    if (!on && !sparks.length && !flashes.length) { cancelAnimationFrame(raf); x.clearRect(0, 0, w, h); sky.onFrame?.(); }
+    if (!on && !sparks.length && !flashes.length) { cancelAnimationFrame(raf); blank(); sky.onFrame?.(); }
   };
   if (!reducedMotion) raf = requestAnimationFrame(frame);
 
   return {
     stop() {
       on = false; // the last bursts finish, then the sky is cleared
-      setTimeout(() => { cancelAnimationFrame(raf); x.clearRect(0, 0, w, h); sky.onFrame?.(); }, 4500);
+      setTimeout(() => { cancelAnimationFrame(raf); blank(); sky.onFrame?.(); }, 4500);
     },
   };
 }
