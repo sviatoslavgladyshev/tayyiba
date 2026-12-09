@@ -637,11 +637,11 @@ function skyline() {
   };
   const box = (x: number, w: number, h: number, m: THREE.Material, z = 0, spire = 0) =>
     add([[0, 0], [w, 0], [w, h], ...(spire ? [[w * 0.55, h], [w * 0.5, h + spire], [w * 0.45, h]] : []), [0, h]], x, m, z);
-  // Burj Khalifa: stepping in as it rises, to a needle
-  const bk: number[][] = [];
-  const steps = [[1.1, 0], [1.1, 1.6], [0.86, 1.6], [0.86, 3.0], [0.64, 3.0], [0.64, 4.3], [0.45, 4.3], [0.45, 5.4], [0.28, 5.4], [0.28, 6.2], [0.12, 6.2], [0.03, 8.3]];
-  steps.forEach(([hx, y]) => bk.push([-hx, y]));
-  [...steps].reverse().forEach(([hx, y]) => bk.push([hx, y]));
+  // Burj Khalifa: about twice the height of the towers around it, stepping in as it rises; the
+  // setbacks sit at different heights on each side (as on the real tower), then a short spire
+  const left = [[0.85, 0], [0.85, 0.9], [0.7, 0.9], [0.7, 1.8], [0.55, 1.8], [0.55, 2.6], [0.4, 2.6], [0.4, 3.3], [0.26, 3.3], [0.26, 3.9], [0.13, 3.9], [0.13, 4.4], [0.06, 4.4]];
+  const right = [[0.85, 0], [0.85, 1.3], [0.68, 1.3], [0.68, 2.2], [0.52, 2.2], [0.52, 3.0], [0.36, 3.0], [0.36, 3.6], [0.22, 3.6], [0.22, 4.15], [0.11, 4.15], [0.11, 4.5], [0.06, 4.5]];
+  const bk: number[][] = [...left.map(([hx, y]) => [-hx, y]), [0, 5.6], ...[...right].reverse().map(([hx, y]) => [hx, y])];
   add(bk, 0, near);
   // the Burj Al Arab: a sail on the sea, its mast above
   add([[0, 0], [0, 3.6], [0.06, 3.6], [0.06, 4.2], [0.1, 3.6], [1.5, 1.6], [1.3, 0]], 12, near);
