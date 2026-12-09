@@ -173,7 +173,6 @@ addEventListener('keydown', (e) => {
     case 'ArrowLeft': case 'ArrowUp': case 'PageUp': chapters.prev(); break;
     case 'h': case 'H': toggle('harakat'); break;
     case 'e': case 'E': toggle('english'); break;
-    case 'm': case 'M': toggle('sound'); break;
     case 'f': case 'F': toggleFullscreen(); break;
     case 'l': case 'L': toggle('lowPower'); break;
     case '?': case '/': toggleHelp(); break;
