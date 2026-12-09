@@ -10,7 +10,7 @@ cp -R dist-pages/. "$tmp"/
 touch "$tmp/.nojekyll"
 cd "$tmp"
 git add -A
-git commit -q -m "Publish Tayyiba (multi-file build)" || echo "nothing new to publish"
+git commit -q -m "Publish Sufra (multi-file build)" || echo "nothing new to publish"
 git push -q origin gh-pages
 cd - >/dev/null
 git worktree remove --force "$tmp"

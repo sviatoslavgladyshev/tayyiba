@@ -750,8 +750,6 @@ img.photo.is-failed { visibility: hidden; }
 .finale__bye { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; margin: 18px 0 0; }
 .finale__ar { font-family: var(--arabic); font-size: 34px; color: #f3d9b0; }
 .finale__en { font-family: var(--display); font-style: italic; font-size: 18px; color: var(--dim); }
-.fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-.fireworks.is-on { opacity: 1; }
 
 /* a step's Arabic title with its English gloss: each on its own line, the Arabic given the room
    its tall letters and low dots need, so the two never touch */

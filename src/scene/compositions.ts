@@ -6,6 +6,7 @@
 //  • every solid thing is registered as an obstacle, so animals walk around it;
 //  • 1 unit ≈ 1 metre; animal ground speed = measured foot-stance speed of each gait.
 import * as THREE from 'three';
+import { sky } from '../ui/fireworks';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { campFire } from './fire';
 import { Agent, type Obstacle, type Rigged, type SandMarks, type AgentSpec } from './agents';
@@ -664,6 +665,12 @@ function skyline() {
   x.fillStyle = gr; x.fillRect(0, 0, 4, 128);
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(60, 9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }));
   glow.position.set(0, 4.1, -1.5); g.add(glow);
+  // the fireworks: a panel of sky behind everything else, showing the canvas they are drawn on
+  const fwTex = new THREE.CanvasTexture(sky.canvas); fwTex.colorSpace = THREE.SRGBColorSpace;
+  const fw = new THREE.Mesh(new THREE.PlaneGeometry(50, 22), new THREE.MeshBasicMaterial({
+    map: fwTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  fw.position.set(0, 9, -3); fw.renderOrder = -1; g.add(fw);
+  sky.onFrame = () => { fwTex.needsUpdate = true; };
   g.scale.setScalar(1.15);
   return g;
 }
