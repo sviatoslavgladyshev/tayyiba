@@ -771,3 +771,15 @@ img.photo.is-failed { visibility: hidden; }
 .arena .gap__hole { border-color: #5a5148; }
 .arena .gap__hole.is-filled { background: #1f3a26; border-color: #34c759; }
 .arena .chip.is-wrong { opacity: 1; background: #3d1f1b; color: #8a7f74; }
+
+/* Arabic inside English lines: the Arabic face is tall, so give the lines room and keep the inline
+   Arabic from pushing them apart unevenly (no collisions between rows) */
+.round__about { line-height: 1.75; margin-top: 18px; }
+.intro__note { line-height: 1.75; }
+.arena .pop__prompt-en { line-height: 1.6; }
+.arena .pop__gloss, .pop__said .pop__gloss { line-height: 1.6; }
+.pop__inline-ar, .intro__note-ar { font-size: 1.22em; line-height: 1; vertical-align: -0.04em; }
+.mask:has(.round__about), .mask:has(.intro__note) { padding-block: 0.25em; }
+.finale__bye { row-gap: 10px; margin-top: 24px; }
+.finale__ar { line-height: 1.5; }
+.round__title .btn__en { margin-top: 10px; }
