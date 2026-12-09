@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import type { Chapter } from '../chapters';
 import { sfx } from '../ui/sound';
 import { reducedMotion } from '../state';
+import { say } from '../ui/ar';
 import { houseDoor, leaveHouse, onDish, onDoorClick } from '../game/house';
 
 const h = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -18,11 +19,14 @@ export interface HouseInner {
   next(): boolean;
   /** ← : move back inside the page; false at the start. */
   prev(): boolean;
+  /** Checkpoints: where the page is, and how to come back there. */
+  at?(): unknown;
+  resume?(s: unknown): void;
   onKey?(e: KeyboardEvent): boolean;
 }
 
 export function housePage(o: {
-  id: string; label: string; glyph: string; about: string; meta: string;
+  id: string; label: string; en?: string; glyph: string; about: string; meta: string;
   inner: () => HouseInner;
   /** After the last page: walk out and go on to the next chapter (or just walk out). */
   last?: boolean;
@@ -34,9 +38,12 @@ export function housePage(o: {
   let arena: HTMLElement | null = null, entering = false, lastStep = 0;
   let inner: HouseInner | null = null;
   let landing: HTMLElement;
+  let done = false;
+  let pending: unknown; // (a checkpoint's place, kept while we walk back in)
 
-  async function play() {
+  async function play(resume?: unknown) {
     if (arena || entering) return;
+    pending = resume;
     mode = 'inside';
     sfx.whoosh();
     document.documentElement.classList.add('in-arena');
@@ -60,6 +67,8 @@ export function housePage(o: {
     document.body.append(arena);
     inner = o.inner();
     inner.mount(panel);
+    if (resume !== undefined) inner.resume?.(resume);
+    pending = undefined;
     onDoorClick(() => closeArena()); // the door carpet: click it to step outside
     o.onPlay?.();
     if (!reducedMotion) {
@@ -73,8 +82,9 @@ export function housePage(o: {
     const a = arena;
     if (!a) { after?.(); return; }
     arena = null; inner = null; mode = 'landing'; onDish(null); onDoorClick(null);
+    done = true;
     landing?.classList.add('is-done');
-    const lbl = landing?.querySelector('.play__label'); if (lbl) lbl.textContent = 'Go in again';
+    const lbl = landing?.querySelector<HTMLElement>('.play__label'); if (lbl) say(lbl, 'تفضّلوا', '');
     const finish = () => { a.remove(); leaveHouse(() => document.documentElement.classList.remove('in-arena')).then(() => after?.()); };
     if (reducedMotion) finish();
     else gsap.to(a, { opacity: 0, duration: 0.5, ease: 'power2.in', onComplete: finish });
@@ -90,18 +100,25 @@ export function housePage(o: {
   }
 
   return {
-    id: o.id, label: o.label, glyph: o.glyph, hero: 'side',
+    id: o.id, label: o.label, en: o.en, glyph: o.glyph, hero: 'side',
+    save() { return { inside: mode === 'inside', step: inner?.at?.() ?? pending, done }; },
+    restore(s) {
+      done = !!s.done;
+      if (s.inside) { play(s.step ?? undefined); return; }
+      if (done) { landing?.classList.add('is-done'); const lbl = landing?.querySelector<HTMLElement>('.play__label'); if (lbl) say(lbl, 'تفضّلوا', ''); }
+    },
     mount(root) {
-      mode = 'landing';
+      mode = 'landing'; done = false;
       landing = h('section', 'round');
-      const t = h('h2', 'title round__title', o.label); t.dataset.reveal = '';
+      const t = say(h('h2', 'title round__title'), o.label, o.en ?? ''); t.dataset.reveal = '';
       const m1 = h('div', 'mask'); m1.append(t);
       const d = h('p', 'round__about', o.about); d.dataset.reveal = '';
       const m2 = h('div', 'mask'); m2.append(d);
       const m3 = h('div', 'mask');
       if (o.meta) { const meta = h('p', 'round__meta', o.meta); meta.dataset.reveal = ''; m3.append(meta); }
       const btn = h('button', 'play'); btn.dataset.hover = ''; btn.dataset.reveal = '';
-      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span>';
+      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label"></span>';
+      say(btn.querySelector('.play__label') as HTMLElement, 'تفضّلوا', '');
       btn.addEventListener('click', () => play());
       const m4 = h('div', 'mask round__btn'); m4.append(btn);
       landing.append(m1, m2, m3, m4);

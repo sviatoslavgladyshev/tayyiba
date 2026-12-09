@@ -15,6 +15,7 @@ optimised (gltf-transform: WebP textures at 1024 px, simplified meshes); nothing
 | Tent Arab | omarme37 | https://sketchfab.com/3d-models/f3bb254a2fbe449e9450fe999a538d0a | Majlis tent (awards) |
 | Fire Pit | Meerschaum Digital | https://sketchfab.com/3d-models/9490039432e94536b05ac5bd3406ed61 | Fire pit |
 | Desert Mud Concrete House Lowpoly | 00amza | https://sketchfab.com/3d-models/bd4917fa72c84e41aa1e5299871f1b2e | The houses at each station (three of the set's houses, split into separate files) |
+| Palm Tree Realistic | 00amza | https://sketchfab.com/3d-models/ced3b31f14f940d0b7480a83e6f8c9c0 | The date palms at the oasis (step 5) |
 
 ## Poly Haven (CC0, public domain), https://polyhaven.com
 | Asset | Authors | Used for |

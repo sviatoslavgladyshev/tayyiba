@@ -1,20 +1,21 @@
-# طيبة · Tayyiba
+# سفرة · Sufra
 
-[Play Tayyiba on GitHub Pages](https://sviatoslavgladyshev.github.io/tayyiba/)
+[Play Sufra on GitHub Pages](https://sviatoslavgladyshev.github.io/tayyiba/)
 
-Tayyiba is a five-minute classroom game for Elementary Arabic 1. It uses food and Arab
+Sufra (سفرة, the spread of food a host lays out for guests) is a five-minute classroom game for Elementary Arabic 1. It uses food and Arab
 hospitality to review vocabulary and basic grammar. An animated 3D camera carries the class
 between six stations in a UAE desert camp at night.
 
-1. **Intro** sets the scene and introduces the game.
-2. **The Collection** lets students browse Arabic vocabulary with English glosses.
-3. **Match the dish** asks students to pair food photos with their Arabic names.
-4. **Describe it** practices grammar through fill-in-the-blank questions and sentence building.
-5. **Speed majlis** gives students eight seconds per true-or-false card.
-6. **Awards** shows the final scores for Team Gold and Team Pearl.
+1. **أهلاً وسهلاً (Welcome)**: the host welcomes you to the fire.
+2. **كُلوا، كُلوا! (Eat, eat!)**: inside the house, the dishes on the table, one by one, and the coffee.
+3. **ماذا تأكل؟ (What do you eat?)**: the dishes again; find each one's Arabic name.
+4. **من أين؟ (Where is it from?)**: countries and their food, and the endings لبناني / لبنانية.
+5. **في بيتي (In my home)**: hospitality: what a host says, what a guest answers, the customs of coffee.
+6. **العالم العربي (Welcome to the Arab world)**: fireworks over the desert, and a goodbye.
 
-The presenter leads the game from one screen, awards points, and can toggle English glosses,
-Arabic vowel marks, sound, and a low-power mode.
+There is no score: it is made for anyone to discover the food and the hospitality of the
+Arab world at their own pace. English glosses, Arabic vowel marks, sound and a low-power
+mode can be toggled.
 
 Made by Sviatoslav Gladyshev. © 2026. All rights reserved.
 
@@ -36,8 +37,7 @@ just open it in Chrome or Safari.
 | → ← / scroll | Next / back (also next word / question) |
 | 1–4 | Choose an answer |
 | Space | Reveal the answer |
-| G / P | Point to Team Gold / Team Pearl |
-| T H E M F L | Timer, harakat, English, sound, fullscreen, low power (no 3D) |
+| H E M F L | Harakat, English, sound, fullscreen, low power (no 3D) |
 | ? | Help panel |
 
 ## Arabic accuracy

@@ -5,13 +5,13 @@
 //   tiles – build the Arabic sentence by tapping the words in order
 //   pairs – match photos to Arabic words (tap a photo, then its word)
 //   swipe – a word card: swipe right = true, left = false (or keys 1 / 2), against the clock
-// After each task the class says who got it first: tap the pearl or the gold (or press P / G)
-// and the token flies to that team's score. → / scroll goes on.
+// Made for one learner at a time: after each task, → (or Next) goes on; at the end of the round
+// the round closes with a line about it (no score: this is for discovering, not competing).
 import gsap from 'gsap';
 import type { Chapter } from '../chapters';
 import { sfx } from '../ui/sound';
-import { ar, en } from '../ui/ar';
-import { awardFrom, type Team } from '../game/teams';
+import { ar, en, say } from '../ui/ar';
+import { photoImg } from '../content/food-images';
 import { reducedMotion } from '../state';
 import { houseDoor, leaveHouse, onDoorClick } from '../game/house';
 
@@ -19,11 +19,10 @@ export interface PickQ { kind: 'pick'; image?: string; prompt: () => HTMLElement
 export interface GapQ { kind: 'gap'; before: string; after: string; options: string[]; answer: string; english: string }
 export interface TilesQ { kind: 'tiles'; english: string; tiles: string[] }
 export interface PairsQ { kind: 'pairs'; items: { id: string; image: string; arabic: string; english: string }[] }
-export interface SwipeQ { kind: 'swipe'; image?: string; arabic: string; claim: string; truth: boolean; after?: string }
+export interface SwipeQ { kind: 'swipe'; image?: string; arabic?: string; claim: string; truth: boolean; after?: string }
 export type Question = PickQ | GapQ | TilesQ | PairsQ | SwipeQ;
 
 const h = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-const pad = (n: number) => String(n).padStart(2, '0');
 const anim = (t: gsap.TweenTarget, v: gsap.TweenVars) => (reducedMotion ? gsap.set(t, { ...v, duration: 0 }) : gsap.from(t, v));
 
 /** Small seeded shuffle, so a rehearsal and the real class see the same order. */
@@ -34,9 +33,9 @@ export function shuffle<T>(a: T[], seed: number): T[] {
   return r;
 }
 
-export function quiz(o: { id: string; label: string; glyph: string; hint: string; about?: string; questions: () => Question[]; seconds?: number }): Chapter {
+export function quiz(o: { id: string; label: string; en?: string; glyph: string; hint: string; about?: string; /** a line when the round is done */ outro?: string; questions: () => Question[]; seconds?: number }): Chapter {
   let qs: Question[] = [];
-  let i = 0, answered = false, pointGiven = false, lastStep = 0;
+  let i = 0, answered = false, lastStep = 0;
   let card: HTMLElement, body: HTMLElement, foot: HTMLElement, count: HTMLElement, ring: SVGCircleElement | null = null, bar: HTMLElement;
   let clock: gsap.core.Tween | null = null;
   let keyPick: ((n: number) => void) | null = null;   // what 1–4 does in the current task
@@ -53,32 +52,14 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     if (ok === true) sfx.correct(); else if (ok === false) sfx.wrong();
     card.classList.toggle('is-right', ok === true);
     card.classList.toggle('is-wrong', ok === false);
-    const verdict = h('p', 'pop__verdict', ok === true ? 'Correct' : ok === false ? 'Not quite' : 'The answer');
-    const who = h('div', 'pop__teams');
-    who.append(h('span', 'pop__who', 'Who got it?'));
-    (['pearl', 'gold'] as Team[]).forEach((t) => {
-      const b = h('button', `pop__team pop__team--${t}`);
-      b.dataset.hover = '';
-      const tok = h('i'); tok.dataset.token = t;
-      b.append(tok, h('span', '', t === 'gold' ? 'Gold' : 'Pearl'), h('kbd', '', t === 'gold' ? 'G' : 'P'));
-      b.addEventListener('click', () => point(t));
-      who.append(b);
-    });
-    const next = h('button', 'pop__next', i < qs.length - 1 ? 'Next' : 'Finish round');
+    const verdict = h('p', 'pop__verdict', ok === null ? 'The answer' : '');
+    if (ok !== null) say(verdict, ok ? 'صحيح! ممتاز!' : 'خطأ', ok ? 'Correct! Excellent!' : 'Wrong');
+    const said = h('div', 'pop__said'); said.append(verdict, ...(extra ?? []));
+    const next = say(h('button', 'pop__next'), 'التالي', '', 'next');
     next.dataset.hover = '';
     next.addEventListener('click', () => step(true));
-    who.append(next);
-    foot.replaceChildren(verdict, ...(extra ?? []), who);
+    foot.replaceChildren(said, next);
     anim(foot.children, { y: 12, opacity: 0, duration: 0.6, ease: 'expo.out', stagger: 0.05 });
-  }
-
-  function point(t: Team) {
-    if (!answered || pointGiven) return;
-    pointGiven = true;
-    sfx.click();
-    const from = foot.querySelector<HTMLElement>(`.pop__team--${t} i`)!;
-    awardFrom(t, from);
-    foot.querySelectorAll('.pop__team').forEach((b) => b.classList.toggle('is-chosen', b.classList.contains(`pop__team--${t}`)));
   }
 
   // ───────── task renderers ─────────
@@ -86,14 +67,14 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
   function photo(src?: string) {
     if (!src) return null;
     const f = h('figure', 'pop__photo');
-    const img = h('img'); img.src = src; img.alt = ''; img.draggable = false;
+    const img = photoImg(src);
     f.append(img);
     return f;
   }
 
   function pick(q: PickQ) {
     const p = photo(q.image);
-    if (p) body.append(p);
+    if (p) { body.append(p); body.classList.add('has-photo'); } // (the photo beside the answers, square: the dish whole)
     const prompt = h('div', 'pop__prompt'); prompt.append(...q.prompt());
     const grid = h('div', `pop__options pop__options--${q.options.length}`);
     const btns = q.options.map((op, k) => {
@@ -101,7 +82,6 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       b.dataset.hover = '';
       b.append(h('span', 'ans__key', String(k + 1)), op.node());
       b.addEventListener('click', () => choose(k));
-      tilt(b);
       grid.append(b);
       return b;
     });
@@ -186,7 +166,7 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     q.items.forEach((it) => {
       const b = h('button', 'pairs__pic');
       b.dataset.hover = '';
-      const img = h('img'); img.src = it.image; img.alt = it.english; img.draggable = false;
+      const img = photoImg(it.image, it.english);
       b.append(img);
       b.addEventListener('click', () => {
         if (answered || b.disabled) return;
@@ -233,12 +213,13 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     const c = h('div', 'swipe__card');
     const p = photo(q.image);
     if (p) c.append(p);
-    c.append(ar(q.arabic, 'p', 'swipe__ar'), en(q.claim, 'p', 'swipe__claim'));
-    const no = h('button', 'swipe__btn swipe__btn--no'); no.dataset.hover = ''; no.innerHTML = '<span>←</span> False <kbd>2</kbd>';
-    const yes = h('button', 'swipe__btn swipe__btn--yes'); yes.dataset.hover = ''; yes.innerHTML = 'True <span>→</span> <kbd>1</kbd>';
+    if (q.arabic) c.append(ar(q.arabic, 'p', 'swipe__ar'));
+    c.append(en(q.claim, 'p', 'swipe__claim'));
+    const no = h('button', 'swipe__btn swipe__btn--no'); no.dataset.hover = ''; no.innerHTML = '<span>←</span> <i class="ar btn__ar" lang="ar" dir="rtl">خطأ</i><i class="en btn__en">False</i> <kbd>2</kbd>';
+    const yes = h('button', 'swipe__btn swipe__btn--yes'); yes.dataset.hover = ''; yes.innerHTML = '<i class="ar btn__ar" lang="ar" dir="rtl">صحيح</i><i class="en btn__en">True</i> <span>→</span> <kbd>1</kbd>';
     deck.append(c);
     const row = h('div', 'swipe__row'); row.append(no, yes);
-    body.append(h('p', 'pop__ask', 'Swipe the card: true → or ← false'), deck, row);
+    body.append(h('p', 'pop__ask', 'True or false? Swipe the card, or tap.'), deck, row);
     const decide = (says: boolean | null) => {
       if (answered) return;
       const ok = says === null ? null : says === q.truth;
@@ -275,17 +256,6 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
   // ───────── helpers: motion ─────────
 
   function shake(el: HTMLElement) { el.classList.remove('is-shake'); void el.offsetWidth; el.classList.add('is-shake'); }
-
-  /** Pointer tilt toward the cursor on answer cards. */
-  function tilt(el: HTMLElement) {
-    if (reducedMotion) return;
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(el, { rotationY: x * 10, rotationX: -y * 10, y: -3, duration: 0.4, ease: 'power2.out', transformPerspective: 600 });
-    });
-    el.addEventListener('pointerleave', () => gsap.to(el, { rotationY: 0, rotationX: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.5)' }));
-  }
 
   /** Move a copy of `from` into `target` (FLIP), leaving `content` there. */
   function flyInto(from: HTMLElement, target: HTMLElement, content: HTMLElement, append = false) {
@@ -327,10 +297,10 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
 
   function render(animate: boolean) {
     stopClock();
-    answered = false; pointGiven = false; keyPick = null; revealFn = null;
+    answered = false; keyPick = null; revealFn = null;
     card.classList.remove('is-right', 'is-wrong');
     const q = qs[i];
-    count.textContent = `${pad(i + 1)} / ${pad(qs.length)}`;
+    count.textContent = `${i + 1} of ${qs.length}`;
     dots.forEach((d, n) => { d.classList.toggle('is-past', n < i); d.classList.toggle('is-now', n === i); });
     bar.style.transform = `scaleX(${(i + 1) / qs.length})`;
     body.replaceChildren(); foot.replaceChildren();
@@ -376,11 +346,11 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
 
   /** Open the game page: walk into the station's house and sit at its table (or, without
    *  the 3D scene, the desert blurs away); then the first task rises. */
-  let entering = false;
-  async function play() {
+  let entering = false, finished = false;
+  async function play(at = 0) {
     if (arena || entering) return;
     mode = 'arena';
-    i = 0;
+    i = Math.max(0, Math.min(qs.length - 1, at));
     sfx.whoosh();
     document.documentElement.classList.add('in-arena');
     const house = houseDoor();
@@ -429,26 +399,20 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
 
   function complete() {
     mode = 'complete';
+    finished = true;
     stopClock();
     sfx.fanfare();
+    // no score: the round simply closes, with what it was about
     const done = h('div', 'arena__done');
-    done.append(h('p', 'arena__kicker', 'Round complete'), h('h3', 'arena__done-title', o.label));
-    const teams = h('div', 'arena__score');
-    (['pearl', 'gold'] as Team[]).forEach((t) => {
-      const el = h('div', `arena__team arena__team--${t}`);
-      const tok = h('i'); tok.dataset.token = t;
-      const n = document.querySelector(`.score__team--${t} b`)?.textContent ?? '0';
-      el.append(tok, h('span', '', t === 'gold' ? 'Gold' : 'Pearl'), h('b', '', n));
-      teams.append(el);
-    });
-    const go = h('button', 'pop__next arena__continue', 'Back to the desert');
+    done.append(ar('ممتاز!', 'p', 'arena__done-ar'), say(h('p', 'arena__done-title'), o.label, ''), en(o.outro ?? 'Well done.', 'p', 'arena__done-en'));
+    const go = say(h('button', 'pop__next arena__continue'), 'التالي', '', 'next');
     go.dataset.hover = '';
     go.addEventListener('click', () => step(true));
-    done.append(teams, go);
+    done.append(go);
     if (reducedMotion) stage.replaceChildren(done);
-    else gsap.to(card, { y: -30, opacity: 0, duration: 0.4, ease: 'power2.in', onComplete: () => {
+    else gsap.to(card, { y: -16, opacity: 0, duration: 0.45, ease: 'sine.inOut', onComplete: () => {
       stage.replaceChildren(done);
-      gsap.from(done.children, { y: 24, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 });
+      gsap.fromTo(done, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'sine.inOut' });
     } });
   }
 
@@ -479,27 +443,34 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
     if (!landing) return;
     landing.classList.toggle('is-done', mode === 'complete');
     const lbl = landing.querySelector('.play__label');
-    if (lbl) lbl.textContent = mode === 'complete' ? 'Play again' : 'Play';
+    if (lbl) say(lbl as HTMLElement, 'تفضّلوا', '');
   }
 
   return {
-    id: o.id, label: o.label, glyph: o.glyph, hero: 'side',
+    id: o.id, label: o.label, en: o.en, glyph: o.glyph, hero: 'side',
     mount(root) {
       qs = o.questions();
-      i = 0; mode = 'landing';
+      i = 0; mode = 'landing'; finished = false;
       landing = h('section', 'round');
-      const t = h('h2', 'title round__title', o.label); t.dataset.reveal = '';
+      const t = say(h('h2', 'title round__title'), o.label, o.en ?? ''); t.dataset.reveal = '';
       const m1 = h('div', 'mask'); m1.append(t);
       const d = h('p', 'round__about', o.about ?? o.hint); d.dataset.reveal = '';
       const m2 = h('div', 'mask'); m2.append(d);
-      const meta = h('p', 'round__meta', `${qs.length} tasks${o.seconds ? ` · ${o.seconds} s each` : ''} · teams Pearl & Gold`); meta.dataset.reveal = '';
+      const meta = h('p', 'round__meta', `${qs.length} tasks${o.seconds ? ` · ${o.seconds} s each` : ''}`); meta.dataset.reveal = '';
       const m3 = h('div', 'mask'); m3.append(meta);
       const btn = h('button', 'play'); btn.dataset.hover = ''; btn.dataset.reveal = '';
-      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label">Play</span>';
+      btn.innerHTML = '<span class="play__disc"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="play__label"></span>';
+      say(btn.querySelector('.play__label') as HTMLElement, 'تفضّلوا', '');
       btn.addEventListener('click', () => { mode = 'landing'; play(); });
       const m4 = h('div', 'mask round__btn'); m4.append(btn);
       landing.append(m1, m2, m3, m4);
       root.append(landing);
+    },
+    save() { return { inside: mode === 'arena' || entering, step: i, done: finished }; },
+    restore(s) {
+      finished = !!s.done;
+      if (s.inside) { play(typeof s.step === 'number' ? s.step : 0); return; }
+      if (finished) { mode = 'complete'; paintLanding(); }
     },
     unmount() { onDoorClick(null); stopClock(); arena?.remove(); arena = null; entering = false; leaveHouse(); document.documentElement.classList.remove('in-arena'); },
     onKey(e) {
@@ -518,8 +489,6 @@ export function quiz(o: { id: string; label: string; glyph: string; hint: string
       if (k === 'escape') { closeArena(); return true; }
       if (/^[1-4]$/.test(k)) { keyPick?.(+k - 1); return true; }
       if (k === ' ') { revealFn?.(); return true; }
-      if (k === 'g') { point('gold'); return true; }
-      if (k === 'p') { point('pearl'); return true; }
       if (['arrowright', 'arrowdown', 'pagedown', 'enter'].includes(k)) return step();
       if (['arrowleft', 'arrowup', 'pageup'].includes(k)) return true; // stay in the game
       return false;

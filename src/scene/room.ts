@@ -251,7 +251,7 @@ function finjan() {
   const band = new THREE.Mesh(new THREE.TorusGeometry(s * 0.99, s * 0.06, 6, 24), gold());
   band.rotation.x = Math.PI / 2; band.position.y = s * 1.25; g.add(band);
   const coffee = new THREE.Mesh(new THREE.CircleGeometry(s * 0.86, 20), new THREE.MeshStandardMaterial({ color: '#8a6a2a', roughness: 0.2 }));
-  coffee.rotation.x = -Math.PI / 2; coffee.position.y = s * 1.0; coffee.name = 'coffee'; g.add(coffee);
+  coffee.rotation.x = -Math.PI / 2; coffee.position.y = s * 0.75; coffee.scale.setScalar(0.87); coffee.name = 'coffee'; g.add(coffee); // (a third of the cup)
   return g;
 }
 
@@ -259,7 +259,8 @@ function finjan() {
 function juice() {
   const g = new THREE.Group();
   const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.16, 28, 1, true), new THREE.MeshPhysicalMaterial({
-    color: '#ffffff', roughness: 0.05, transmission: 0.9, thickness: 0.01, transparent: true, opacity: 0.35, side: THREE.DoubleSide,
+    // (clear glass without 'transmission': that would draw the whole room a second time, every frame)
+    color: '#ffffff', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false,
   }));
   glass.position.y = 0.08;
   const drink = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.034, 0.13, 28), new THREE.MeshStandardMaterial({ color: '#f5a524', roughness: 0.35, emissive: '#7a3a00', emissiveIntensity: 0.25 }));
@@ -287,6 +288,8 @@ export class Room {
   /** The guest's 'enough, thank you': the empty finjan lifted and shaken gently side to side. */
   private shake?: { c: { cup: THREE.Object3D; coffee: THREE.Mesh; level: number }; t: number };
   private selected: string | null = null;
+  /** Its textures and buffers are on the GPU (done once, out of sight). */
+  uploaded = false;
   readonly table = new THREE.Vector3(0, 0.46, -0.35);
   private lamp: THREE.PointLight;
   private flame: THREE.MeshBasicMaterial;
@@ -388,18 +391,7 @@ export class Room {
       // the courtyard: open to the night sky
       const dome = new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ map: starSky(), side: THREE.BackSide, toneMapped: false }));
       s.add(dome);
-      // a fountain basin at the back
-      const basin = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.7, 0], [0.75, 0.05], [0.75, 0.38], [0.66, 0.4], [0.64, 0.12], [0, 0.12]].map(([x, y]) => new THREE.Vector2(x, y)), 40),
-        new THREE.MeshStandardMaterial({ color: '#cbb796', roughness: 0.85 }));
-      basin.position.set(-1.6, 0, -1.7); s.add(basin);
-      const water = new THREE.Mesh(new THREE.CircleGeometry(0.64, 40), new THREE.MeshPhysicalMaterial({ color: '#16324a', roughness: 0.05, metalness: 0.1, clearcoat: 1 }));
-      water.rotation.x = -Math.PI / 2; water.position.set(-1.6, 0.33, -1.7); s.add(water);
-      // brass lanterns along the walls
-      for (const [x, z] of [[-W / 2 + 0.35, 1.2], [W / 2 - 0.35, -1.0], [W / 2 - 0.35, 2.4], [-W / 2 + 0.35, -2.0]]) {
-        const l = fit(p.diya, 0.42); l.position.set(x, 0, z); s.add(l);
-        const glow = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffc77a', toneMapped: false }));
-        glow.position.set(x, 0.2, z); s.add(glow);
-      }
+      // warm light along the walls (no lantern objects: the sofas run along these walls)
       for (const [x, z] of [[-W / 2 + 0.5, 0.5], [W / 2 - 0.5, 0.8]]) { const pl = new THREE.PointLight('#ffae5c', 2.2, 0, 1.8); pl.position.set(x, 0.5, z); s.add(pl); }
     }
 
@@ -468,8 +460,8 @@ export class Room {
     run(W - 0.1, 0, -D / 2 + 0.02, 0);
     run(D - 1.6, -W / 2 + 0.02, 0.4, Math.PI / 2);
     run(D - 1.6, W / 2 - 0.02, 0.4, -Math.PI / 2);
-    // patterned pillows leaning on the back cushions
-    for (const [x, ry] of [[-1.5, 0.1], [-0.2, -0.05], [1.2, 0.08]] as const) {
+    // patterned pillows leaning on the back cushions (not in a tent: its sloping cloth squeezes them)
+    if (o.kind !== 'tent') for (const [x, ry] of [[-1.5, 0.1], [-0.2, -0.05], [1.2, 0.08]] as const) {
       const pw = fit(p.pillows, 0.42); pw.position.set(x, 0.2, -D / 2 + 0.42); pw.rotation.y = ry; s.add(pw);
     }
 
@@ -478,6 +470,7 @@ export class Room {
       'food-meat', 'food-fish', 'food-chicken', 'food-soup', 'food-salad', 'food-vegetables'];
     const tray = o.serve === 'tray';
     let top = 0.42;
+    let tableObj: THREE.Object3D | null = null;
     if (tray) {
       // a round brass tray on a low wooden stand, on the rug
       const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.1, 40), new THREE.MeshStandardMaterial({ color: '#3a2616', roughness: 0.8 }));
@@ -491,6 +484,7 @@ export class Room {
       const big = ids.length > 8;
       const table = fit(p.table, 0.42); table.scale.x *= big ? 3.0 : 2.2; table.scale.z *= big ? 2.0 : 1.5;
       table.position.set(this.table.x, 0, this.table.z); s.add(table);
+      tableObj = table;
     }
     this.top = top;
     const on = (o: THREE.Object3D, x: number, z: number, ry = 0) => { o.position.set(this.table.x + x, top, this.table.z + z); o.rotation.y = ry; return o; };
@@ -499,6 +493,7 @@ export class Room {
       o.userData.dish = id;
       const halo = new THREE.Mesh(new THREE.CircleGeometry(r * 1.25, 40), new THREE.MeshBasicMaterial({ map: haloTexture(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
       halo.rotation.x = -Math.PI / 2; halo.position.y = 0.004;
+      halo.userData.halo = true;
       o.add(halo);
       this.dishes.push({ id, obj: o, halo: halo.material as THREE.MeshBasicMaterial, hover: 0, on: 0 });
       s.add(o);
@@ -578,9 +573,7 @@ export class Room {
       } else { const row = Math.floor(k / 3), col = k % 3, inRow = Math.min(3, ids.length - row * 3); x = (col - (inRow - 1) / 2) * 0.45; z = -0.25 + row * 0.42; }
       dish(id, obj, x, z, r);
     });
-    const pot = fit(p.pot, 0.34); pot.position.set(1.85, 0, -1.25); s.add(pot);
-    const gob = p.goblets.children;
-    [[1.65, -1.05], [2.05, -1.0]].forEach(([x, z], k) => { const g = fit(gob[k % gob.length], 0.16); g.position.set(x, 0, z); s.add(g); });
+    this.spread(tray, tableObj);
 
     // the hanging lantern, the room's light
     const lantern = fit(p.lantern, 0.95);
@@ -660,9 +653,10 @@ export class Room {
     P.pivot.rotation.order = 'YZX';
     P.pivot.position.set(Math.cos(dir) * baseD * k, 0.09 * k, -Math.sin(dir) * baseD * k);
     // the coffee in each cup
+    // (a host pours only about a third of the finjan: a full cup is impolite, it says 'drink and go')
     for (const c of P.cups) {
-      c.coffee.position.y = 0.03 * (0.55 + 0.45 * c.level);
-      c.coffee.scale.setScalar(0.62 + 0.38 * c.level);
+      c.coffee.position.y = 0.0152 + 0.0075 * c.level;
+      c.coffee.scale.setScalar(0.8 + 0.07 * c.level);
       c.coffee.visible = c.level > 0.02;
     }
     P.stream.visible = flow;
@@ -693,6 +687,49 @@ export class Room {
   }
   hover(id: string | null) { this.hovered = id; }
   select(id: string | null) { this.selected = id; }
+
+  /** No two dishes touch: each one's real footprint on the table is measured (the coffee is the
+   *  dallah with its cups around it), and any that would overlap are nudged apart, as little as
+   *  possible, staying on the table (or the tray). */
+  private spread(tray: boolean, table: THREE.Object3D | null) {
+    const box = new THREE.Box3(), c = new THREE.Vector3(), sz = new THREE.Vector3();
+    const f = this.dishes.map((d) => {
+      d.obj.updateMatrixWorld(true);
+      box.makeEmpty();
+      d.obj.children.forEach((ch) => { if (!ch.userData.halo) box.expandByObject(ch, true); });
+      box.getCenter(c); box.getSize(sz);
+      return { d, x: c.x, z: c.z, r: 0.5 * Math.max(sz.x, sz.z), ox: c.x - d.obj.position.x, oz: c.z - d.obj.position.z };
+    });
+    // the room for them: the table top (less a small margin), or the tray's round
+    let lim = { x0: -Infinity, x1: Infinity, z0: -Infinity, z1: Infinity };
+    if (table) { box.setFromObject(table, true); lim = { x0: box.min.x + 0.04, x1: box.max.x - 0.04, z0: box.min.z + 0.04, z1: box.max.z - 0.04 }; }
+    const GAP = 0.035;
+    for (let it = 0; it < 60; it++) {
+      let moved = false;
+      for (let a = 0; a < f.length; a++) for (let b = a + 1; b < f.length; b++) {
+        const A = f[a], B = f[b];
+        let dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+        const need = A.r + B.r + GAP;
+        if (d >= need) continue;
+        if (d < 1e-4) { dx = 1; dz = 0; d = 1; }
+        const push = (need - d) / 2;
+        A.x -= (dx / d) * push; A.z -= (dz / d) * push;
+        B.x += (dx / d) * push; B.z += (dz / d) * push;
+        moved = true;
+      }
+      for (const F of f) {
+        if (tray) {
+          const R = Math.max(0, 0.78 - F.r), dx = F.x - this.table.x, dz = F.z - this.table.z, d = Math.hypot(dx, dz);
+          if (d > R) { F.x = this.table.x + (dx / d) * R; F.z = this.table.z + (dz / d) * R; }
+        } else {
+          F.x = THREE.MathUtils.clamp(F.x, Math.min(lim.x0 + F.r, lim.x1 - F.r), Math.max(lim.x0 + F.r, lim.x1 - F.r));
+          F.z = THREE.MathUtils.clamp(F.z, Math.min(lim.z0 + F.r, lim.z1 - F.r), Math.max(lim.z0 + F.r, lim.z1 - F.r));
+        }
+      }
+      if (!moved) break;
+    }
+    for (const F of f) { F.d.obj.position.x = F.x - F.ox; F.d.obj.position.z = F.z - F.oz; }
+  }
 
   update(t: number, dt = 1 / 60) {
     // the door carpet stirs in the draught from outside; it glows warmer under the pointer
