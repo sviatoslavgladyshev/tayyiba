@@ -12,7 +12,6 @@ import '@fontsource/dm-mono/latin-400.css';
 import './styles.css';
 
 import { settings, toggle, onChange, reducedMotion } from './state';
-import { initCursor } from './ui/cursor';
 import { runWelcome } from './ui/welcome';
 import { startSparks } from './ui/sparks';
 import { initHud, toggleFullscreen, toggleHelp } from './ui/hud';
@@ -211,7 +210,6 @@ document.querySelector('#help-btn')!.addEventListener('click', () => toggleHelp(
 
 // ---------- boot ----------
 if (reducedMotion) document.documentElement.classList.add('reduced-motion');
-initCursor();
 initHud();
 chapters.go(resuming ? Math.min(cp!.chapter, list.length - 1) : 0);
 applyPower();
