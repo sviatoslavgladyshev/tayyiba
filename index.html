@@ -1,14 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="opening">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#030303" />
-    <title>Tayyiba</title>
+    <title>Sufra · Food &amp; hospitality of the Arab world</title>
     <meta name="description" content="A five-minute Elementary Arabic 1 classroom game about food and Arab hospitality, set in a 3D UAE desert camp at night." />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23030303'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e8e8e8'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="./assets/index-D_ajPmnR.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CdmIPvIW.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f8dc9a'/%3E%3Cstop offset='1' stop-color='%23b8762c'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='.5' cy='.4' r='.8'%3E%3Cstop offset='0' stop-color='%233b2413'/%3E%3Cstop offset='1' stop-color='%230b0705'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23b)'/%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='34' cy='10.5' r='2.6'/%3E%3Cpath d='M27.5 20.5 34 12.5l6.5 8z'/%3E%3Crect x='25.5' y='19.5' width='17' height='3.2' rx='1.6'/%3E%3Cpath d='M28.3 22.5h11.4l-1.6 9.5h-8.2z'/%3E%3Crect x='27' y='31' width='14' height='2.8' rx='1.4'/%3E%3Cpath d='M29.5 33.5C20.5 37 18.5 46 21 51.5h26c2.5-5.5.5-14.5-8.5-18z'/%3E%3Crect x='19.5' y='50.5' width='29' height='4.2' rx='2.1'/%3E%3Cpath d='M23.5 45C16.5 41 14.5 31 10 25.5l-2.4-1.2 3.4-.4c5.6 5.4 8.6 13 15 15.8z'/%3E%3C/g%3E%3Cpath d='M41.5 23.5c8.5 2.5 9.5 15.5 4.5 23.5' fill='none' stroke='url(%23g)' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <!-- The opening, before any other file has loaded: black, and nothing else shows (no unstyled
+         text) until the camp has come out of the dark: only the welcome, the sparks and the 3D canvas. -->
+    <style>html,body{background:#030303;margin:0}html.opening body>:not(#gl):not(#veil):not(#sparks):not(#welcome):not(.cursor){opacity:0!important;pointer-events:none!important}html.opening #veil>*{display:none}#veil{z-index:40;background:#030303;position:fixed;inset:0}</style>
+    <script type="module" crossorigin src="./assets/index-BYj_4Hvb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BUbGzu7o.css">
   </head>
   <body>
     <canvas id="gl" aria-hidden="true"></canvas>
@@ -19,15 +22,7 @@
     <main id="stage" aria-live="polite"></main>
 
     <header class="hud hud--top">
-      <div id="score"></div>
       <span></span>
-      <!-- Timer: a ring that disappears as the 5 minutes pass. Hover shows the time. -->
-      <button id="timer" class="timer" data-hover aria-label="Timer" title="Click: start / pause · Double-click: reset · T: hide">
-        <span id="timer-text" class="timer__text">5:00</span>
-        <svg class="timer__ring" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
-          <circle id="timer-arc" class="timer__arc" cx="18" cy="18" r="13" pathLength="100" />
-        </svg>
-      </button>
     </header>
 
     <footer class="hud hud--bottom">
@@ -48,7 +43,8 @@
     </footer>
 
 
-    <div id="veil" class="veil is-booting"><p id="veil-text" class="veil__text"></p><span class="veil__bar" aria-hidden="true"><i></i></span></div>
+    <div id="veil" class="veil is-booting"><p id="veil-text" class="veil__text"></p></div>
+
 
     <!-- How to play: press ? or click the ? button -->
     <aside id="help" class="help" aria-hidden="true">
@@ -59,14 +55,13 @@
           <button id="t-english" data-hover>English</button>
           <button id="t-lowpower" data-hover>Low power</button>
           <button id="t-fullscreen" data-hover>Fullscreen</button>
+          <button id="t-restart" data-hover>Start over</button>
         </div>
         <dl>
           <dt>→ ←</dt><dd>Next / back</dd>
           <dt>1–4</dt><dd>Choose an answer</dd>
           <dt>Space</dt><dd>Reveal the answer</dd>
           <dt>Scroll</dt><dd>Next word / question</dd>
-          <dt>G P</dt><dd>Point to Team Gold / Team Pearl</dd>
-          <dt>T</dt><dd>Timer show / hide</dd>
           <dt>H</dt><dd>Harakat</dd>
           <dt>E</dt><dd>English</dd>
           <dt>M</dt><dd>Sound</dd>
