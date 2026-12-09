@@ -1,45 +1,10 @@
-// Presenter HUD: timer, toggles, sound switch, help overlay, fullscreen.
+// Presenter HUD: toggles, sound switch, help overlay, fullscreen.
 import { settings, set, toggle, onChange } from '../state';
 import { sfx } from './sound';
 
-const TOTAL = 5 * 60;
-let remaining = TOTAL;
-let running = false;
-let last = 0;
-
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
-export function startTimer() { if (!running) { running = true; last = performance.now(); } }
-export function toggleTimerRun() { running ? (running = false) : startTimer(); paintTimer(); }
-export function resetTimer() { running = false; remaining = TOTAL; paintTimer(); }
-
-function paintTimer() {
-  const el = $('#timer');
-  const s = Math.max(0, Math.ceil(remaining));
-  $('#timer-text').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  // the ring disappears as time passes
-  const f = Math.max(0, remaining) / TOTAL;
-  $('#timer-arc').style.strokeDashoffset = String(100 - f * 100);
-  el.classList.toggle('is-running', running);
-  el.classList.toggle('is-late', remaining <= 60);
-  el.classList.toggle('is-over', remaining <= 0);
-}
-
-function tick(now: number) {
-  if (running) {
-    remaining -= (now - last) / 1000;
-    last = now;
-    paintTimer();
-  }
-  requestAnimationFrame(tick);
-}
-
 export function initHud() {
-  paintTimer();
-  requestAnimationFrame(tick);
-  $('#timer').addEventListener('click', toggleTimerRun);
-  $('#timer').addEventListener('dblclick', resetTimer);
-
   const bindToggle = (id: string, key: 'harakat' | 'english' | 'lowPower') => {
     const b = $(`#${id}`);
     const paint = () => b.setAttribute('aria-pressed', String(settings[key]));
@@ -60,10 +25,6 @@ export function initHud() {
 
   $('#t-fullscreen').addEventListener('click', toggleFullscreen);
   $('#help').addEventListener('click', (e) => { if (e.target === e.currentTarget) toggleHelp(false); });
-
-  const paintTimerVis = () => $('#timer').classList.toggle('is-hidden', !settings.timerVisible);
-  onChange((_, k) => k === 'timerVisible' && paintTimerVis());
-  paintTimerVis();
 }
 
 export function toggleFullscreen() {

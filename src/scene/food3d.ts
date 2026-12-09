@@ -2,6 +2,7 @@
 // built from simple shapes (mounds of rice, chickpeas, leaves, slices…), small enough to
 // sit on the low table and to be looked at closely.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 type V = [number, number];
 const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
@@ -186,16 +187,41 @@ function ricePlate(r: number, spiced: boolean) {
   return { g, top: (d: number) => y(d) };
 }
 
-/** Lamb on rice (as for ouzi): tender pieces of roast lamb heaped on white rice. */
+/** Lahm: grilled meat kebab, three skewers of charred lamb pieces on a plate, with grilled
+ *  tomatoes, a little onion and parsley (like the photo in the game). */
 export function meat(r = 0.17) {
-  const { g, top } = ricePlate(r, false);
-  const colors = ['#6b3a1e', '#7d4524', '#5a2f17'];
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.1, d = r * (i < 3 ? 0.08 : 0.28) * (0.6 + rnd() * 0.5);
-    const piece = new THREE.Mesh(blob(r * 0.13, r * 0.09, r * 0.1, 0.18, 12), mat(colors[i % 3], 0.5, { clearcoat: 0.35 }));
-    piece.position.set(Math.cos(a) * d, top(d) + r * 0.05, Math.sin(a) * d); piece.rotation.set(rnd(), rnd() * 6, rnd());
-    g.add(piece);
+  const { g, floor } = vessel('plate', r);
+  // a thin round of flatbread under the skewers
+  const bread = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r * 0.72, r * 0.03, 40), mat('#d9b47c', 0.85));
+  bread.position.y = floor + r * 0.015;
+  g.add(bread);
+  const cube = new RoundedBoxGeometry(1, 1, 1, 2, 0.28);
+  const chars = [mat('#4a2512', 0.55, { clearcoat: 0.25 }), mat('#5e3018', 0.5, { clearcoat: 0.3 }), mat('#3a1c0e', 0.6, { clearcoat: 0.2 })];
+  const steel = new THREE.MeshStandardMaterial({ color: '#b9b4ab', metalness: 1, roughness: 0.35 });
+  const skewer = new THREE.CylinderGeometry(r * 0.012, r * 0.012, r * 1.5, 6);
+  for (let k = 0; k < 3; k++) {
+    const row = new THREE.Group();
+    const z = (k - 1) * r * 0.3;
+    const stick = new THREE.Mesh(skewer, steel); stick.rotation.z = Math.PI / 2; row.add(stick);
+    for (let i = 0; i < 6; i++) {
+      const c = new THREE.Mesh(cube, chars[(i + k) % 3]);
+      c.scale.set(r * (0.16 + rnd() * 0.03), r * (0.12 + rnd() * 0.03), r * (0.14 + rnd() * 0.03));
+      c.position.x = (i - 2.5) * r * 0.19;
+      c.rotation.set(rnd() * 0.5, rnd() * 0.6, rnd() * 0.4);
+      row.add(c);
+    }
+    row.position.set(0, floor + r * 0.11, z); row.rotation.y = 0.12 * (k - 1);
+    g.add(row);
   }
+  // grilled tomatoes and onion slices along the side, parsley over it all
+  const tom = mat('#b8321c', 0.35, { clearcoat: 0.5 });
+  [[0.5, 0.42], [-0.5, 0.44]].forEach(([x, z]) => {
+    const t = new THREE.Mesh(blob(r * 0.12, r * 0.1, r * 0.12, 0.06, 14), tom);
+    t.position.set(x * r, floor + r * 0.1, z * r); g.add(t);
+  });
+  const onion = new THREE.Mesh(new THREE.TorusGeometry(r * 0.08, r * 0.018, 6, 20), mat('#efe3d0', 0.5));
+  onion.rotation.x = Math.PI / 2; onion.position.set(0, floor + r * 0.04, r * 0.5); g.add(onion);
+  g.add(scatter(new THREE.CircleGeometry(1, 5), mat('#3f7a2a', 0.6, { side: THREE.DoubleSide }), 26, r * 0.55, () => floor + r * 0.2, [r * 0.018, r * 0.03]));
   return g;
 }
 
@@ -283,28 +309,21 @@ export function vegetables(r = 0.15) {
   return g;
 }
 
-/** Luqaimat: little golden fried dumplings, drizzled with date syrup and sesame. */
+/** Sweets: little brown fried dumplings (luqaimat), golden-brown and glossy, with sesame. */
 export function sweets(r = 0.15) {
   const { g, floor } = vessel('plate', r);
-  const gold = mat('#c9832e', 0.32, { clearcoat: 0.8, clearcoatRoughness: 0.25 });
-  const syrup = mat('#3a1708', 0.08, { clearcoat: 1 });
+  const browns = [mat('#6b3816', 0.38, { clearcoat: 0.6, clearcoatRoughness: 0.3 }), mat('#7d4520', 0.4, { clearcoat: 0.5, clearcoatRoughness: 0.3 })];
   const ball = blob(1, 0.92, 1, 0.09, 14);
-  let n = 0;
   for (let ring = 0; ring < 3; ring++) {
     const count = [1, 6, 10][ring], rad = [0, 0.22, 0.45][ring];
-    for (let i = 0; i < count; i++, n++) {
+    for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + ring;
-      const b = new THREE.Mesh(ball, gold);
+      const b = new THREE.Mesh(ball, browns[(i + ring) % 2]);
       b.scale.setScalar(r * 0.12);
       b.position.set(Math.cos(a) * rad * r, floor + r * (0.1 + (2 - ring) * 0.07), Math.sin(a) * rad * r);
       g.add(b);
-      const drop = new THREE.Mesh(ball, syrup);
-      drop.scale.set(r * 0.1, r * 0.03, r * 0.08);
-      drop.position.copy(b.position).add(new THREE.Vector3(0, r * 0.1, 0));
-      g.add(drop);
     }
   }
   g.add(scatter(new THREE.SphereGeometry(1, 4, 3), mat('#f3e7c8', 0.6), 60, r * 0.5, () => floor + r * 0.24, [0.0015, 0.002]));
-  void n;
   return g;
 }

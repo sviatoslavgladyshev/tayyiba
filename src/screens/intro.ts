@@ -1,8 +1,10 @@
 import type { Chapter } from '../chapters';
-import { word, introSentence } from '../content';
 import { ar, en } from '../ui/ar';
 
-const title = word('adj-tasty-f'); // «طيبة» — "tasty / good": the game's name, set small
+const h = (tag: string, cls: string) => { const e = document.createElement(tag); e.className = cls; return e; };
+
+// the game's name, set small: سفرة (Sufra), the spread of food a host lays out for guests
+const TITLE = 'سفرة';
 
 /** Wrap an element so it can slide up out of a mask on reveal. */
 const line = (child: HTMLElement) => {
@@ -15,7 +17,8 @@ const line = (child: HTMLElement) => {
 
 export const intro: Chapter = {
   id: 'intro',
-  label: 'Intro',
+  label: 'أهلاً وسهلاً',
+  en: 'Welcome',
   glyph: '', // no giant word on the first page: the 3D still life is the hero
   hero: 'hero',
   mount(root) {
@@ -24,12 +27,20 @@ export const intro: Chapter = {
 
     const h1 = document.createElement('h1');
     h1.className = 'intro__name';
-    h1.append(ar(title.arabic, 'span', 'intro__name-ar'), document.createTextNode('Tayyiba'));
+    h1.append(ar(TITLE, 'span', 'intro__name-ar'), document.createTextNode('Sufra'));
 
-    const said = ar(introSentence.arabic, 'p', 'intro__ar');
-    const gloss = en(introSentence.english, 'p', 'intro__en');
+    // the host's first words, as you arrive at the fire: welcome to my home
+    const said = ar('أهلاً وسهلاً في بيتي', 'p', 'intro__ar');
+    const gloss = en('Welcome to my home.', 'p', 'intro__en');
+    // what the phrase means, and what a guest says back
+    const note = h('p', 'intro__note');
+    note.append(
+      en('Ahlan wa sahlan: “you are among family, and on easy ground.” The first thing a host says to a guest. The guest answers ', 'span'),
+      ar('شكراً', 'span', 'intro__note-ar'),
+      en(' (thank you).', 'span'),
+    );
 
-    block.append(line(h1), line(said), line(gloss));
+    block.append(line(h1), line(said), line(gloss), line(note));
     root.append(block);
   },
 };

@@ -28,6 +28,17 @@ export function en(text: string, tag = 'span', className = ''): HTMLElement {
   return el;
 }
 
+/** A button or title in Arabic first, with a small English gloss (hidden by E), and an arrow. */
+export function say(el: HTMLElement, arabic: string, english: string, arrow?: 'next' | 'back'): HTMLElement {
+  el.replaceChildren(
+    ...(arrow === 'back' ? [document.createTextNode('← ')] : []),
+    ar(arabic, 'span', 'btn__ar'),
+    ...(english ? [en(english, 'span', 'btn__en')] : []),
+    ...(arrow === 'next' ? [document.createTextNode(' →')] : []),
+  );
+  return el;
+}
+
 onChange((_, key) => {
   if (key !== 'harakat') return;
   for (const [el, s] of registry) {

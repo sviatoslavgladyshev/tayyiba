@@ -3,7 +3,7 @@
 // one you walk out and on to Round 1.
 import gsap from 'gsap';
 import { collection } from '../content';
-import { ar, en } from '../ui/ar';
+import { ar, en, say } from '../ui/ar';
 import { reducedMotion } from '../state';
 import { sfx } from '../ui/sound';
 import { housePage } from './house-page';
@@ -37,7 +37,7 @@ const dishes = DISHES.map((id) => list.find((w) => w.id === id)).filter((w) => !
 const plain = (s: string) => { const t = s.replace(/^the /, '').replace(/ \/.*$/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 export const collectionChapter = housePage({
-  id: 'collection', label: 'The Collection', glyph: String.fromCharCode(0x0661), bare: true,
+  id: 'collection', label: 'كُلوا، كُلوا!', en: 'Eat, eat! The dishes', glyph: String.fromCharCode(0x0661), bare: true,
   about: 'Come in: the table is set with the food of the majlis. Pick up each dish, look closer, and say its name together.',
   meta: '',
   inner: () => {
@@ -49,9 +49,9 @@ export const collectionChapter = housePage({
 
     function overview() {
       const box = h('div', 'dish');
-      const t = h('h3', 'dish__title', 'The table is set');
+      const t = say(h('h3', 'dish__title'), 'تفضّلوا', 'Come in, the table is set');
       const a = h('p', 'dish__about', 'Click a dish to look closer, and say its name together.');
-      const go = h('button', 'dish__btn', seen.size ? 'Next dish →' : 'Begin with the coffee →'); go.dataset.hover = '';
+      const go = say(h('button', 'dish__btn'), seen.size ? 'التالي' : 'ابدأ', '', 'next'); go.dataset.hover = '';
       go.addEventListener('click', forward);
       box.append(t, a, go);
       return box;
@@ -61,15 +61,20 @@ export const collectionChapter = housePage({
     let ate = false;
     function feast() {
       const box = h('div', 'dish');
-      box.append(h('h3', 'dish__title', ate ? 'Tasty!' : 'Please, eat!'));
       if (!ate) {
+        box.append(say(h('h3', 'dish__title'), 'كُلوا، كُلوا!', 'Eat, eat!'));
         box.append(en('The host will not sit back until every guest has eaten. Take a little of everything, and tell the host it is good.', 'p', 'dish__about'));
-        const eat = h('button', 'dish__btn', 'Eat with the host'); eat.dataset.hover = '';
+        const eat = say(h('button', 'dish__btn'), 'نعم، شكراً', 'Yes, thank you: eat with the host'); eat.dataset.hover = '';
         eat.addEventListener('click', () => { ate = true; sfx.correct(); show2(dishes.length); });
-        box.append(eat);
+        const prev = say(h('button', 'dish__btn dish__btn--quiet'), 'السابق', '', 'back'); prev.dataset.hover = '';
+        prev.addEventListener('click', () => show(dishes.length - 1));
+        const nav = h('div', 'dish__nav'); nav.append(prev, eat);
+        box.append(nav);
       } else {
-        box.append(ar('طيبة', 'p', 'dish__ar'), en('Good! Tasty! The nicest thanks to a host.', 'p', 'dish__about'));
-        const done = h('button', 'dish__btn', 'Thank you, step outside →'); done.dataset.hover = '';
+        // what a guest says when the meal is over: thank you, and may your table always be laid
+        box.append(ar('شكراً، سفرة دايمة', 'p', 'dish__ar dish__ar--line'),
+          en('“Thank you, may your table always be full.” What a guest says to the host after a meal: a wish of plenty and peace for the home.', 'p', 'dish__about'));
+        const done = say(h('button', 'dish__btn'), 'مع السلامة', 'Step outside', 'next'); done.dataset.hover = '';
         done.addEventListener('click', forward);
         box.append(done);
       }
@@ -93,9 +98,10 @@ export const collectionChapter = housePage({
         box.append(pour);
       }
       const nav = h('div', 'dish__nav');
-      const back = h('button', 'dish__btn dish__btn--quiet', '← The table'); back.dataset.hover = '';
-      back.addEventListener('click', () => show(-1));
-      const next = h('button', 'dish__btn', k < dishes.length - 1 ? 'Next dish →' : 'To the meal →'); next.dataset.hover = '';
+      // back one dish (from the first: back to the whole table), and on
+      const back = say(h('button', 'dish__btn dish__btn--quiet'), 'السابق', '', 'back'); back.dataset.hover = '';
+      back.addEventListener('click', () => show(k - 1));
+      const next = say(h('button', 'dish__btn'), 'التالي', '', 'next'); next.dataset.hover = '';
       next.addEventListener('click', forward);
       nav.append(back, next);
       box.append(nav);
@@ -108,7 +114,8 @@ export const collectionChapter = housePage({
       // leaving the coffee: first the guest's custom, shaking the empty finjan to say 'enough, thank you'
       if (dishes[i]?.id === 'food-coffee' && k !== i && shakeCup()) {
         shaking = true;
-        const note = h('p', 'dish__shake', 'You shake the empty cup: “Enough, thank you.”');
+        const note = h('p', 'dish__shake', 'You shake the empty cup: ');
+        note.append(ar('شكراً', 'span', 'btn__ar'), en(' (enough, thank you)'));
         panel.querySelector('.dish')?.append(note);
         if (!reducedMotion) gsap.from(note, { y: 12, opacity: 0, duration: 0.6, ease: 'expo.out' });
         setTimeout(() => { shaking = false; if (panel.isConnected) { show2(k); } }, 2000);
@@ -152,6 +159,14 @@ export const collectionChapter = housePage({
         show(i + 1); return true;
       },
       prev() { if (i < 0) return false; show(i - 1); return true; },
+      at() { return { i, seen: [...seen], ate }; },
+      resume(s: unknown) {
+        const r = s as { i?: number; seen?: string[]; ate?: boolean } | null;
+        if (!r) return;
+        r.seen?.forEach((id) => seen.add(id));
+        ate = !!r.ate;
+        if (typeof r.i === 'number' && r.i !== -1) show2(Math.max(-1, Math.min(dishes.length, r.i)));
+      },
       onKey(e: KeyboardEvent) {
         if (e.key === 'Escape' && i >= 0) { show(-1); return true; } // Esc: back to the table first
         return false;

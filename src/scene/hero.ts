@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { campFire } from './fire';
+import { campFire, sparkBurst, FIRE_LAYER } from './fire';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buryInSand, sandBurst, type Reveal } from './reveal';
 import { SandMarks, Caravan } from './agents';
@@ -34,6 +34,7 @@ import firePitUrl from '../assets/models/fire_pit.glb?url';
 import houseArchesUrl from '../assets/models/house_arches.glb?url';
 import houseDoorUrl from '../assets/models/house_door.glb?url';
 import houseSmallUrl from '../assets/models/house_small.glb?url';
+import palmUrl from '../assets/models/palm_tree.glb?url';
 import tableUrl from '../assets/models/room/chinese_tea_table.glb?url';
 import chandelierUrl from '../assets/models/room/lantern_chandelier_01.glb?url';
 import pillowsUrl from '../assets/models/room/throw_pillows_01.glb?url';
@@ -52,12 +53,15 @@ import sandColUrl from '../assets/textures/sand_01_Diffuse.jpg?url';
 import sandNorUrl from '../assets/textures/sand_01_nor_gl.jpg?url';
 import sandRghUrl from '../assets/textures/sand_01_Rough.jpg?url';
 
-export interface StationSpec { id: string; glyph: string; side: boolean }
+export interface StationSpec { id: string; glyph: string; side: boolean; /** 'none': no sign in the scene (the last step: its scene is the hero) */ mark?: 'none' }
 
 const GLYPH_H = 1.7;   // world height of a glyph's ink
 const GAP = 26;        // distance between stations along -z
 const CAM_D = 10;      // camera distance in front of the glyph at rest
 const CAM_Y = 1.0;
+// the opening shot: low and close by the camp's fire pit (it stands at 0.35, -1.0)
+const PIT_EYE = new THREE.Vector3(0.75, 0.72, 1.15);
+const PIT_LOOK = new THREE.Vector3(0.33, 0.12, -1.0);
 const HAZE = HORIZON;
 
 
@@ -81,11 +85,34 @@ function glyphTexture(text: string) {
   return { texture: t, aspect: w / h };
 }
 
+/** A render pass that draws only some layers (the opening draws the fire's glow separately). */
+class LayerPass extends RenderPass {
+  constructor(scene: THREE.Scene, camera: THREE.Camera, public mask: number) { super(scene, camera); }
+  render(...args: Parameters<RenderPass['render']>) {
+    const cam = this.camera, was = cam.layers.mask;
+    cam.layers.mask = this.mask;
+    super.render(...args);
+    cam.layers.mask = was;
+  }
+}
+
 // one loader for every model (the meshopt decoder is set up once); progress counts finished files
 const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let loaded = 0;
+// Lazy, quiet loading: every file downloads at once, but they are unpacked one at a time, each in
+// an idle moment, so the page (the welcome cards, the cursor) never freezes while the desert loads.
+const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 400 }) : setTimeout(r, 16)));
+let turn: Promise<unknown> = Promise.resolve();
+function inTurn<T>(job: () => Promise<T>): Promise<T> {
+  const p = turn.then(idle).then(job);
+  turn = p.catch(() => undefined);
+  return p;
+}
 async function loadGLB(url: string) {
-  const gltf = await gltfLoader.loadAsync(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const data = await res.arrayBuffer();
+  const gltf = await inTurn(() => gltfLoader.parseAsync(data, ''));
   loaded++;
   gltf.scene.traverse((o) => {
     const mesh = o as THREE.Mesh;
@@ -138,19 +165,45 @@ export class Hero {
   private propsResolve!: (p: RoomProps) => void;
   /** While the models load, the camp fire burns small and grows with the progress. */
   private loaderFire: ReturnType<typeof campFire> | null = null;
+  /** When the loading screen lifts the fire catches: a burst of sparks, then it grows slowly to full size. */
+  private ignition: { t: number; from: number } | null = null;
+  private sparks: ReturnType<typeof sparkBurst>[] = [];
+  private igniteNow = false;
+  /** The opening: close on the camp's fire pit while it is being lit (1), pulled back to the camp (0). */
+  private closeUp = reducedMotion ? 0 : 1;
+  private openT = 0;                               // seconds since the fire caught (frame time: a stall never makes it jump)
+  private begun = false;                           // the welcome is done: the opening is under way
+  /** The opening is over (the camp out of the dark, the camera drawn back). */
+  opening: Promise<void>;
+  private openingResolve!: () => void;
+  /** The opening darkness: 0 = only things that glow (sparks, the first flame) are seen; 1 = the whole scene. */
+  private dark = { value: reducedMotion ? 1 : 0 };
+  private darkPasses: RenderPass[] = [];
+  private revealE = reducedMotion ? 1 : 0;           // the reveal, as the eye sees it (0 → 1)
+  private camSaved = new THREE.Vector3();
   private loadK = 0;
   /** One light for the numerals: it sits at whichever numeral is showing (five real lights cost every pixel). */
   private glyphLight = new THREE.PointLight('#ffeedd', 0, 0, 2);
+  private glyphTo = new THREE.Vector3();          // where the numeral's light is heading
+  private glyphWant = 0;                          // and how bright it should be there
+  /** Something is still fading in or out (a numeral, a scene rising, a light gliding): stay at full rate. */
+  private easing = false;
   /** The numerals' shine: it rises with the loading, so they light up as the desert arrives. */
   private glow = 0;
+  private glowIn = 0; // (glow follows this, which follows the loading: two soft steps, so it never jumps)
   /** Adaptive resolution: the pixel ratio drops when frames get slow, and comes back when they are fast. */
   private pr = Math.min(devicePixelRatio, 1.5);
   private prMax = Math.min(devicePixelRatio, 1.5);
   private ftime = 16;
+  /** Energy: until this time (ms) the scene draws at full rate; after it, while nothing moves, at 30 fps. */
+  private busyUntil = 0;
+  private lastDraw = 0;
+  /** Something is moving (camera, a flight, a door, a dish): draw at full rate for a while. */
+  private wake(ms: number) { this.busyUntil = Math.max(this.busyUntil, performance.now() + ms); }
   private prCheck = 0;
   /** What each station draws (meshes only: hiding lights would recompile every shader). */
   private drawn = new Map<THREE.Object3D, { objs: THREE.Object3D[]; on: boolean; was: THREE.Object3D[] }>();
-  private renderPass!: RenderPass;
+  private renderPass!: LayerPass;
   private inside = false;
   private walk = { k: 0 };
   private settle = { k: 1 };
@@ -169,6 +222,36 @@ export class Hero {
   /** The home scene (the camp) is loaded, compiled and on screen: the loading screen may go. */
   home: Promise<void>;
   private homeResolve!: () => void;
+  /** The loading screen is lifting: the camp fire catches (sparks, then it grows). */
+  ignite() { this.igniteNow = true; }
+  /** The welcome is done: the opening is under way (sparks in the dark, then the fire). */
+  begin() {
+    this.begun = true;
+    if (this.asleep) { this.asleep = false; this.clock.update(); this.clock.getDelta(); } // (no jump in time on waking)
+  }
+  /** Coming back to a checkpoint (after a reload): no opening, the desert is simply there, lit. */
+  resume() {
+    this.begun = true; this.asleep = false;
+    this.clock.update(); this.clock.getDelta();
+    this.closeUp = 0; this.revealE = 1; this.dark.value = 1;
+    this.darkPasses.forEach((p) => (p.enabled = false));
+    this.renderPass.mask = 0xffffffff;
+    this.ignition = { t: 0, from: 1 }; this.igniteNow = true;
+    if (this.loaderFire) { this.loaderFire.group.scale.setScalar(1); this.loaderFire = null; }
+    this.openingResolve();
+  }
+  /** Before the welcome is done: the scene loads but is not drawn (the cards cover it anyway). */
+  private asleep = true;
+  /** The rest of the desert has started loading (then the fire waits for it: see main). */
+  restLoading = false;
+  /** Where, on screen, the man's hands strike the flint, and where the sparks land (the opening shot). */
+  sparkPoints() {
+    const cam = this.camera.clone();
+    cam.position.copy(PIT_EYE); cam.lookAt(PIT_LOOK); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const px = (v: THREE.Vector3) => { v.project(cam); return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight }; };
+    // he sits at (-0.95, -0.3), facing the fire; his hands reach out toward it at knee height
+    return { from: px(new THREE.Vector3(-0.42, 0.3, -0.62)), to: px(new THREE.Vector3(0.35, 0.07, -1.0)) };
+  }
   /** 0 → 1 while the camp's models arrive. */
   get progress() { return Math.min(1, loaded / 7); }
 
@@ -177,6 +260,7 @@ export class Hero {
     this.renderer.setPixelRatio(this.pr);
     this.propsReady = new Promise((r) => (this.propsResolve = r));
     this.home = new Promise((r) => (this.homeResolve = r));
+    this.opening = new Promise((r) => (this.openingResolve = r));
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.setClearColor(HAZE);
     // Linear haze: everything near the current station is clear; the next station is hidden.
@@ -198,7 +282,7 @@ export class Hero {
     this.portrait = innerWidth / innerHeight < 1;
     specs.forEach((spec, i) => {
       const group = new THREE.Group();
-      if (!spec.glyph) { // a station without a word (the intro): the scene is the hero
+      if (!spec.glyph || spec.mark === 'none') { // a station without a word (the intro, the end): the scene is the hero
         const st: Station = { spec, group, glyph: null, glyphW: 1.5, comp: null, light: null, reveal: { value: 0 }, burst: null, z: -i * GAP, x: 0 };
         this.placeStation(st); this.stations.push(st); this.scene.add(group);
         return;
@@ -251,9 +335,31 @@ export class Hero {
     this.scene.add(sand);
 
     this.composer = new EffectComposer(this.renderer);
-    this.renderPass = new RenderPass(this.scene, this.camera);
+    this.renderPass = new LayerPass(this.scene, this.camera, this.dark.value < 1 ? 1 << 0 : 0xffffffff);
     this.composer.addPass(this.renderPass);
-    const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.4, 0.9); // flame + a faint halo
+    // The opening darkness, in one image: the camp is drawn (without the fire's glow), then darkened
+    // evenly by a black veil that multiplies every pixel by the same amount, then the fire is drawn
+    // on top at full brightness (still hidden by the stones in front: the depth is kept). As the
+    // veil thins, every surface comes out of the dark at the same pace: no patches, no flicker.
+    const veilScene = new THREE.Scene();
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: { dark: this.dark },
+      vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: 'uniform float dark; void main() { gl_FragColor = vec4(vec3(dark), 1.0); }',
+      depthTest: false, depthWrite: false, transparent: true,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
+    }));
+    veil.frustumCulled = false;
+    veilScene.add(veil);
+    const veilPass = new RenderPass(veilScene, new THREE.OrthographicCamera());
+    const firePass = new LayerPass(this.scene, this.camera, 1 << FIRE_LAYER);
+    veilPass.clear = firePass.clear = false;
+    this.darkPasses = [veilPass, firePass];
+    this.darkPasses.forEach((p) => { p.enabled = this.dark.value < 1; this.composer.addPass(p); });
+    const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.4, 0.85); // flame + a faint halo
+    // the halo fades in over a wide band of brightness (three's default is a hard 0.01 step,
+    // so a brightening numeral's halo would switch on all at once)
+    (bloom.highPassUniforms as Record<string, THREE.IUniform>).smoothWidth.value = 0.12;
     const bloomSize = bloom.setSize.bind(bloom);
     bloom.setSize = (w: number, h: number) => bloomSize(Math.round(w / 2), Math.round(h / 2)); // a glow is soft: half size is plenty
     this.composer.addPass(bloom);
@@ -267,12 +373,13 @@ export class Hero {
     this.lookAround();
 
     addEventListener('resize', this.resize);
-    addEventListener('pointermove', (e) => this.mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5), { passive: true });
+    addEventListener('pointermove', (e) => { this.mouse.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5); this.wake(1500); }, { passive: true }); // (the camera eases after the pointer)
     this.resize();
     // the loading fire: where the intro's camp fire will burn, small at first
     const lf = campFire(1);
     lf.group.position.set(0.35, 0.06, -1.0);
-    lf.group.scale.setScalar(0.12);
+    lf.group.scale.setScalar(0.0001); // no flame yet: only darkness and the sparks struck into the pit
+
     this.scene.add(lf.group);
     this.loaderFire = lf;
     this.ready = this.load();
@@ -323,19 +430,24 @@ export class Hero {
     if (cur && !cur.spec.glyph && cur.comp) { cur.reveal.value = 1; cur.comp.onReveal?.(1); }
     else this.uncover(this.index, 0.8);
     this.homeResolve();
+    // the rest loads now if the welcome is still up; once the opening has begun it waits until
+    // the camp is out of the dark (loading stalls the page, and the opening must run smoothly)
+    if (this.begun) await this.opening;
+    this.restLoading = true;
 
     // ② then the rest of the desert, while the camp is already alive: each scene rises
     //    out of the sand when the camera reaches it
-    const [lantern, branches, quiver1, quiver2, succulent, boulder2, majlis, hArches, hDoor, hSmall, gazelle] = await Promise.all([
+    const [lantern, branches, quiver1, quiver2, succulent, boulder2, majlis, hArches, hDoor, hSmall, gazelle, palm] = await Promise.all([
       loadGLB(lanternUrl), loadGLB(branchesUrl), loadGLB(quiver1Url), loadGLB(quiver2Url), loadGLB(succulentUrl),
       loadGLB(boulder2Url), loadGLB(majlisUrl), loadGLB(houseArchesUrl), loadGLB(houseDoorUrl), loadGLB(houseSmallUrl),
-      loadGLB(gazelleUrl),
+      loadGLB(gazelleUrl), loadGLB(palmUrl),
     ]);
     Object.assign(assets, {
       lantern: lantern.scene, branches: branches.scene, quiver1: quiver1.scene, quiver2: quiver2.scene,
       succulent: succulent.scene, boulder2: boulder2.scene, majlis: majlis.scene,
       houses: { arches: hArches.scene, door: hDoor.scene, small: hSmall.scene },
       gazelle: { scene: gazelle.scene, clips: gazelle.animations },
+      palm: palm.scene,
     });
     const rest = this.stations.filter((st) => !st.comp);
     rest.forEach((st) => this.buildStation(st, assets));
@@ -380,12 +492,13 @@ export class Hero {
         const room = new Room(this.roomProps!, this.renderer, INTERIORS[key] ?? INTERIORS['house-red']);
         this.rooms.set(key, room);
         await this.renderer.compileAsync(room.scene, this.camera).catch(() => {});
-        this.upload(room.scene);
+        await idle();
+        if (!this.inside) { this.upload(room.scene); room.uploaded = true; }
       }
       this.building = false;
     };
-    const idle = (globalThis as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback;
-    if (idle) idle(() => void go(), { timeout: 1500 }); else setTimeout(() => void go(), 300);
+    const ric = (globalThis as { requestIdleCallback?: (f: () => void, o?: object) => void }).requestIdleCallback;
+    if (ric) ric(() => void go(), { timeout: 1500 }); else setTimeout(() => void go(), 300);
   }
 
   /** Draw a scene once, off screen, with nothing culled: every mesh's buffers and textures go to the GPU
@@ -425,12 +538,15 @@ export class Hero {
       const m = (o as THREE.Mesh).material;
       if (!m) return;
       for (const mat of Array.isArray(m) ? m : [m]) {
-        for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture && !seen.has(v as THREE.Texture)) {
-          seen.add(v as THREE.Texture);
-          this.renderer.initTexture(v as THREE.Texture);
-        }
+        for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture) seen.add(v as THREE.Texture);
       }
     });
+    // textures go to the GPU a few at a time, between frames (all at once would stall the page)
+    let t0 = performance.now();
+    for (const tex of seen) {
+      this.renderer.initTexture(tex);
+      if (performance.now() - t0 > 8) { await idle(); t0 = performance.now(); }
+    }
     // compile ignores the frustum, so stations far down the route are ready too
     const culled: THREE.Object3D[] = [];
     this.scene.traverse((o) => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } });
@@ -469,6 +585,7 @@ export class Hero {
 
   /** Fly to a chapter's station. Resolves when the camera arrives. */
   goTo(i: number, animate = true): Promise<void> {
+    this.wake(6000); // (a flight, and the scene rising out of the sand)
     // never fly while sitting inside a house: step out at once
     if (this.inside) {
       this.inside = false; this.walk.k = 0; this.yaw = this.pitch = 0;
@@ -487,7 +604,7 @@ export class Hero {
       .to(this.rig, { lift: 1, duration: d * 0.45, ease: 'sine.inOut' })
       .to(this.rig, { lift: 0, duration: d * 0.55, ease: 'sine.inOut' });
     return new Promise((res) => {
-      gsap.to(this.rig, { z: st.z + CAM_D * (this.portrait ? 1.6 : 1), x: st.x * 0.35, duration: d, ease: 'power2.inOut', onComplete: () => res() });
+      gsap.to(this.rig, { z: st.z + CAM_D * (this.portrait ? 1.6 : 1), x: st.x * 0.35, duration: d, ease: 'power2.inOut', onComplete: () => { res(); this.prebuild(); } });
     });
   }
 
@@ -539,10 +656,11 @@ export class Hero {
     addEventListener('pointercancel', end);
   }
 
-  selectDish(id: string | null) { this.room?.select(id); }
-  pourCoffee() { this.room?.startPour(); }
-  shakeCup() { this.room?.shakeCup(); }
+  selectDish(id: string | null) { this.wake(3000); this.room?.select(id); }
+  pourCoffee() { this.wake(8000); this.room?.startPour(); }
+  shakeCup() { this.wake(3000); this.room?.shakeCup(); }
   focusDish(id: string | null) {
+    this.wake(3000);
     if (id === this.focusId) return;
     this.focusId = id;
     gsap.to(this, { yaw: 0, pitch: 0, duration: 1.0, ease: 'power2.inOut' }); // turn back to face it
@@ -562,6 +680,7 @@ export class Hero {
 
   /** Play: walk up to the lit doorway, step through, and sit down at the table inside. */
   async enterHouse() {
+    this.wake(8000);
     const st = this.stations[this.index];
     const door = st?.comp?.door;
     if (!door || this.inside) return;
@@ -591,6 +710,8 @@ export class Hero {
       });
     }
     await ready;
+    // (the room's textures and buffers go to the GPU now, behind the black: never on its first frame)
+    if (!room.uploaded) { this.upload(room.scene); room.uploaded = true; }
     this.inside = true;
     this.renderPass.scene = room.scene;
     this.settle.k = reducedMotion ? 1 : 0;
@@ -600,6 +721,7 @@ export class Hero {
 
   /** Back out through the door into the desert night. */
   async leaveHouse(onDark?: () => void) {
+    this.wake(4000);
     if (!this.inside) { onDark?.(); return; }
     await this.veil(1, 0.35);
     onDark?.();
@@ -659,28 +781,84 @@ export class Hero {
 
   private frame = () => {
     if (!this.running) return;
+    // behind the welcome cards nothing is drawn or animated: the desert only loads, quietly
+    if (this.asleep) { this.raf = requestAnimationFrame(this.frame); return; }
+    // energy: full rate (at most 60, even on a 120 Hz screen) while something moves; 30 fps when
+    // the scene only breathes (fire, animals); 12 when the window is in the background
+    const now = performance.now();
+    const opening = this.ignition ? this.closeUp > 0 || this.dark.value < 1 : false;
+    const calm = now > this.busyUntil && !opening && !this.easing && this.walk.k === 0 && !document.documentElement.classList.contains('is-looking');
+    const fps = calm ? (document.hasFocus() ? 30 : 12) : 60;
+    if (now - this.lastDraw < 1000 / fps - 3) { this.raf = requestAnimationFrame(this.frame); return; }
+    this.lastDraw = now;
     this.clock.update();
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.getElapsed();
     const m = reducedMotion ? 0 : 1;
-    if (t > 4) this.adapt(dt);
-    if (!this.building && this.roomProps && (this.clock.getElapsed() % 1) < dt) this.prebuild(); // about once a second
+    // resolution is judged at full rate only (30 fps is a choice, not slowness), and changed only
+    // when the view is still: changing it mid-flight rebuilds every image buffer, a visible hitch
+    if (t > 4 && !calm && !gsap.isTweening(this.rig) && !this.easing) this.adapt(dt);
+    this.easing = false; // (set again below by anything still fading this frame)
+    if (!this.building && this.roomProps && this.closeUp <= 0 && (this.clock.getElapsed() % 1) < dt) this.prebuild(); // about once a second
     if (this.inside && this.room) { this.frameRoom(t, m, dt); return; }
     if (this.camera.fov !== 30) { this.camera.fov = 30; this.camera.updateProjectionMatrix(); }
     // the camp fire is the loading bar: it starts as a small flame and grows with every model that
     // arrives, then on to its full size (one fire all along: the intro's set takes it over)
+    // While loading we look closely at it: a small flame that crackles and throws up a few sparks
+    // now and then, and builds slowly as the camp arrives. Then it catches properly.
     const lf = this.loaderFire;
+    const burst = (n: number, kind: 'rise' | 'strike', power: number) => {
+      if (reducedMotion || !lf) return;
+      const b = sparkBurst(n, kind, power);
+      lf.group.getWorldPosition(b.points.position);
+      this.scene.add(b.points);
+      this.sparks.push(b);
+    };
     if (lf) {
-      const target = this.loadK >= 1 ? 1 : 0.12 + 0.38 * Math.min(1, loaded / 7);
-      const sc = lf.group.scale.x + (target - lf.group.scale.x) * Math.min(1, dt * (reducedMotion ? 60 : 0.6));
+      if (this.igniteNow && !this.ignition) {
+        this.ignition = { t, from: lf.group.scale.x };
+        burst(26, 'rise', 0.55); // the kindling takes: a few sparks go up
+      }
+      let sc = 0.0001;
+      if (this.ignition) {
+        // an S-curve over 7 s: it starts barely moving, swells, and settles (no jump anywhere)
+        const k = reducedMotion ? 1 : Math.min(1, this.openT / 7);
+        sc = this.ignition.from + (1 - this.ignition.from) * THREE.MathUtils.smootherstep(k, 0, 1);
+      }
       lf.group.scale.setScalar(sc);
       if (lf.group.parent === this.scene) { lf.update(t); lf.light.intensity *= sc; } // (until the camp takes it over)
-      if (sc > 0.999) { lf.group.scale.setScalar(1); this.loaderFire = null; }
+      if (sc >= 1 && this.ignition) { lf.group.scale.setScalar(1); this.loaderFire = null; }
     }
+    // (the opening's clock: frame time, capped, so after a stall it carries on from where it was)
+    if (this.ignition) this.openT += dt;
+    // the darkness lifts as the fire takes hold: slowly at first, the pit's stones, then the camp
+    if (this.ignition && this.dark.value < 1) {
+      // eased in what the eye sees: the pass works on linear light, so the eased value is raised
+      // to ~2.2 (else the camp would brighten fast at first and then crawl)
+      const k = reducedMotion ? 1 : Math.min(1, Math.max(0, (this.openT - 0.6) / 9));
+      this.revealE = THREE.MathUtils.smoothstep(k, 0, 1);
+      this.dark.value = k >= 1 ? 1 : Math.pow(this.revealE, 2.2);
+      if (this.dark.value >= 1) { // (the opening is over: one pass draws everything again, as before)
+        this.darkPasses.forEach((p) => (p.enabled = false));
+        (this.renderPass as LayerPass).mask = 0xffffffff;
+      }
+    }
+    // the camera draws back from the fire to the whole camp (after the first flames)
+    if (this.ignition && this.closeUp > 0) {
+      const k = reducedMotion ? 1 : Math.min(1, Math.max(0, (this.openT - 1.6) / 8.5));
+      this.closeUp = 1 - THREE.MathUtils.smootherstep(k, 0, 1);
+    }
+    if (this.ignition && this.closeUp <= 0 && this.dark.value >= 1) this.openingResolve();
+    for (const b of this.sparks) b.age.value += dt;
+    this.sparks = this.sparks.filter((b) => {
+      if (!b.done) return true;
+      this.scene.remove(b.points); b.dispose(); return false;
+    });
     // numerals shine up gradually with the loading (never faster than a slow breath)
     const glowTo = reducedMotion ? 1 : Math.min(1, loaded / 18) * (this.loadK >= 1 ? 1 : 0.6);
-    this.glow += (glowTo - this.glow) * Math.min(1, dt * 0.7);
-    if (glowTo >= 1 && this.glow > 0.995) this.glow = 1;
+    this.glowIn += (glowTo - this.glowIn) * Math.min(1, dt * 0.8);
+    this.glow += (this.glowIn - this.glow) * Math.min(1, dt * 0.8);
+    if (glowTo >= 1 && this.glow > 0.998) this.glow = this.glowIn = 1;
     for (const s of this.stations) {
       // only animate what can be seen
       const dist = this.rig.z - s.z;
@@ -692,13 +870,17 @@ export class Hero {
       const far = 1 - THREE.MathUtils.smoothstep(dist, 13, 24);
       const near = THREE.MathUtils.smoothstep(dist, 1.5, 6);
       if (s.glyph) {
-        // wake slowly at the current station (about 4 s); fall back to near-dark when left behind
+        // wake slowly at the current station (about 6 s); fall back to near-dark when left behind
         const want = s === this.stations[this.index] ? 1 : 0;
-        s.shine = THREE.MathUtils.clamp((s.shine ?? 0) + (want ? dt / 4 : -dt / 2.5) * (reducedMotion ? 60 : 1), 0, 1);
-        const e = THREE.MathUtils.smootherstep(s.shine, 0, 1);
+        s.shine = THREE.MathUtils.clamp((s.shine ?? 0) + (want ? dt / 6 : -dt / 3) * (reducedMotion ? 60 : 1), 0, 1);
+        const e = THREE.MathUtils.smoothstep(s.shine, 0, 1); // (gentler in the middle than smootherstep)
+        if (s.shine > 0 && s.shine < 1) this.easing = true;
+        // eased as the eye sees it (light adds up linearly, the eye does not: raised to ~1.8, the
+        // numeral brightens evenly instead of jumping up at first and then crawling)
+        const ev = Math.pow(e, 1.8);
         // dim while the desert loads; once everything is in, the full shine (both eased, never a jump)
-        s.glyph.material.opacity = far * near * (0.35 + 0.65 * this.glow) * (0.07 + 0.93 * e);
-        s.glyph.material.color.setScalar(0.4 + 0.58 * e * this.glow);  // the shine comes after it shows
+        s.glyph.material.opacity = far * near * (0.35 + 0.65 * this.glow) * (0.07 + 0.93 * ev);
+        s.glyph.material.color.setScalar(0.4 + 0.58 * ev * this.glow);  // the shine comes after it shows
         s.glyph.visible = s.glyph.material.opacity > 0.001;
       }
     }
@@ -715,18 +897,28 @@ export class Hero {
       const vis = s.glyph ? s.glyph.material.opacity : 1;
       // (never toggle .visible on lights: that recompiles every shader and stutters)
       if (s.light && s.glyph) {
-        if (vis > bestVis) { bestVis = vis; s.light.getWorldPosition(this.glyphLight.position); this.glyphLight.intensity = 4.8 * vis * vis * this.glow; } // (its light comes last, softly)
+        if (vis > bestVis) { bestVis = vis; s.light.getWorldPosition(this.glyphTo); this.glyphWant = 4.8 * vis * vis * this.glow; } // (its light comes last, softly)
         if (k < MAX_LIGHTS) this.lights.value[k++].set(...s.light.getWorldPosition(wp).toArray(), 0.55 * vis);
       }
       const fire = s.comp?.light;
       if (fire) {
-        const r = fire === lf?.light ? lf.group.scale.x : THREE.MathUtils.smoothstep(s.reveal.value, 0.3, 1);
-        fire.intensity *= r;                       // the fire was set this frame by its own flicker
+        // (a station's fire comes up with its scene, eased as the eye sees it)
+        const r = fire === lf?.light ? lf.group.scale.x : Math.pow(THREE.MathUtils.smoothstep(s.reveal.value, 0.3, 1), 1.6);
+        if (s.reveal.value > 0 && s.reveal.value < 1) this.easing = true;
+        // (the fire was set this frame by its own flicker; in the opening its light on the camp
+        //  rises with the reveal: lit too soon, a face or the brass would float in the dark)
+        fire.intensity *= r * (0.15 + 0.85 * this.revealE);
         if (k < MAX_LIGHTS) this.lights.value[k++].set(...fire.getWorldPosition(wp).toArray(), 0.07 * fire.intensity);
       }
     }
     if (lf && lf.group.parent === this.scene && k < MAX_LIGHTS) { this.lights.value[k++].set(...lf.light.getWorldPosition(wp).toArray(), 0.07 * lf.light.intensity); }
-    if (!bestVis) this.glyphLight.intensity = 0;
+    // the numeral's light glides from one numeral to the next (it never jumps across the sand)
+    if (!bestVis) this.glyphWant = 0;
+    const gk = Math.min(1, dt * 3);
+    if (this.glyphLight.intensity < 0.01) this.glyphLight.position.copy(this.glyphTo); // (dark: just move it)
+    else this.glyphLight.position.lerp(this.glyphTo, gk);
+    this.glyphLight.intensity += (this.glyphWant - this.glyphLight.intensity) * gk;
+    if (Math.abs(this.glyphWant - this.glyphLight.intensity) > 0.02 || this.glyphLight.position.distanceToSquared(this.glyphTo) > 1e-4) this.easing = true;
     for (; k < MAX_LIGHTS; k++) this.lights.value[k].set(0, -100, 0, 0);
     this.caravan?.update(dt * m);
     this.marks.update(t);
@@ -750,8 +942,17 @@ export class Hero {
       // the door carpet swings open as we come close
       door.open(THREE.MathUtils.smoothstep(e, 0.45, 0.85));
     }
+    // the opening close-up of the fire pit, blended into the usual view as we draw back
+    const cu = this.closeUp;
+    if (cu > 0) {
+      this.camSaved.copy(this.camera.position);
+      const sway = Math.sin(t * 0.4) * 0.03 * m;
+      this.camera.position.lerp(PIT_EYE.clone().add(new THREE.Vector3(this.mouse.x * 0.12 * m + sway, -this.mouse.y * 0.05 * m, 0)), cu);
+      this.look.lerp(PIT_LOOK, cu);
+    }
     this.camera.lookAt(this.look);
     this.composer.render();
+    if (cu > 0) this.camera.position.copy(this.camSaved); // (the usual camera keeps its own easing underneath)
     this.raf = requestAnimationFrame(this.frame);
   };
 

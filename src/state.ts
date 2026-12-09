@@ -4,11 +4,10 @@ type Settings = {
   english: boolean;
   sound: boolean;
   lowPower: boolean;
-  timerVisible: boolean;
 };
 
 const KEY = 'tayyiba:settings';
-const defaults: Settings = { harakat: true, english: true, sound: false, lowPower: false, timerVisible: true };
+const defaults: Settings = { harakat: true, english: true, sound: false, lowPower: false };
 
 const saved = (() => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; }

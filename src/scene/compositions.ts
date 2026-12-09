@@ -27,6 +27,7 @@ export interface Assets {
   fennec: Rigged;            // Idle, Walk, Trot, Gallop, Pounce (faces +z)
   gazelle: Rigged;           // Walk, Run, Eating, Idle… (faces +z)
   man: Rigged;               // a man in a thobe, idle
+  palm?: THREE.Object3D;     // date palm (Sketchfab, 00amza, CC BY)
 }
 
 export interface Env {
@@ -530,15 +531,140 @@ export const compositions: Record<string, (a: Assets, glyphW: number, env: Env) 
     return s.done();
   },
 
-  // ٥ (awards): the majlis tent with its cushions, a fire, the host, camels.
+  // ٥ (the end): an oasis in the open desert, a fire and the host, and far behind the dunes the
+  // skyline of Dubai, dark against the night (no lights in it), under a sky of fireworks.
   awards: (a, w, env) => {
     const s = new Set(a, env, w * 0.5 + 0.15);
-    s.house('majlis', 2.3, -0.6, -6.0, 0.15, 'tent-gold');
+    s.put(oasis(a.palm), -1.4, -3.4, 0);
+    s.put(skyline(), 0, -27, 0, false);
     s.fire(2.5, -1.9, 0.8);
     s.person(a.man, 1.35, -1.15, 2.5, -1.9); // right of the numeral, clear of the text on the left
     return s.done();
   },
 };
+
+/** A date palm: a slender trunk that leans and curves a little, ringed where old fronds were cut,
+ *  and a crown of long arching fronds. */
+function palm(h: number, lean: number, turn: number, seed: number) {
+  const r = rng(seed);
+  const g = new THREE.Group();
+  const bark = new THREE.MeshStandardMaterial({ color: '#4a3826', roughness: 1 });
+  const ring = new THREE.MeshStandardMaterial({ color: '#3a2b1c', roughness: 1 });
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(lean * 0.2, h * 0.55, 0), new THREE.Vector3(lean, h, 0));
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, h * 0.028, 8), bark));
+  for (let k = 1; k < 12; k++) { // the rings of the trunk
+    const t = k / 12, pnt = curve.getPoint(t);
+    const m = new THREE.Mesh(new THREE.TorusGeometry(h * 0.03, h * 0.007, 4, 10), ring);
+    m.position.copy(pnt); m.rotation.x = Math.PI / 2; g.add(m);
+  }
+  // the fronds: a narrow leaf shape, bent down along its length
+  const leaf = new THREE.Shape();
+  const L = h * 0.42;
+  leaf.moveTo(0, 0); leaf.quadraticCurveTo(L * 0.5, L * 0.09, L, 0); leaf.quadraticCurveTo(L * 0.5, -L * 0.09, 0, 0);
+  const lg = new THREE.ShapeGeometry(leaf, 10);
+  const pos = lg.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, -((x / L) ** 2) * L * 0.55); } // the arch
+  lg.computeVertexNormals();
+  const green = [new THREE.MeshStandardMaterial({ color: '#2f4422', roughness: 0.9, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: '#3b5229', roughness: 0.9, side: THREE.DoubleSide })];
+  const top = curve.getPoint(1);
+  const n = 11;
+  for (let k = 0; k < n; k++) {
+    const f = new THREE.Mesh(lg, green[k % 2]);
+    f.position.copy(top);
+    f.rotation.set(-Math.PI / 2 + 0.25 + r() * 0.35, 0, 0, 'YXZ');
+    f.rotation.y = (k / n) * Math.PI * 2 + r() * 0.3;
+    f.rotateX(-0.15 - r() * 0.3); // some up, some drooping
+    g.add(f);
+  }
+  // a few clusters of dates under the crown
+  const dates = new THREE.MeshStandardMaterial({ color: '#7a3b12', roughness: 0.6 });
+  for (let k = 0; k < 3; k++) {
+    const c = new THREE.Mesh(new THREE.SphereGeometry(h * 0.035, 8, 6), dates);
+    const a = k * 2.1 + r();
+    c.position.set(top.x + Math.cos(a) * h * 0.05, top.y - h * 0.06, top.z + Math.sin(a) * h * 0.05); c.scale.y = 1.5;
+    g.add(c);
+  }
+  g.rotation.y = turn;
+  return g;
+}
+
+/** An oasis: a still pond with a sandy rim, date palms around it, a few low grasses. */
+function oasis(model?: THREE.Object3D) {
+  const g = new THREE.Group();
+  const R = 1.7;
+  // the pond: a dark, glassy surface that catches the moon, a little below the sand
+  const shape = new THREE.Shape();
+  const r = rng(7);
+  for (let k = 0; k <= 40; k++) {
+    const a = (k / 40) * Math.PI * 2, rr = R * (1 + 0.12 * Math.sin(a * 3 + 1) + 0.06 * Math.sin(a * 5));
+    const x = Math.cos(a) * rr * 1.35, z = Math.sin(a) * rr * 0.8;
+    if (k === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  }
+  const water = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshStandardMaterial({ color: '#0a1624', metalness: 0.7, roughness: 0.06 }));
+  water.rotation.x = -Math.PI / 2; water.position.y = 0.012;
+  const rim = new THREE.Mesh(new THREE.ShapeGeometry(shape, 24), new THREE.MeshStandardMaterial({ color: '#5e4a33', roughness: 1 }));
+  rim.rotation.x = -Math.PI / 2; rim.scale.set(1.12, 1.16, 1); rim.position.y = 0.006; // the wet sand around it
+  g.add(rim, water);
+  // palms: tall ones behind the water, a smaller one in front to the side
+  ([[-2.2, -0.9, 3.4, 0.5, 0.3], [-0.6, -1.5, 4.1, -0.4, 1.4], [1.3, -1.2, 3.0, 0.6, 2.6], [2.6, 0.3, 2.4, 0.5, 4.0], [-2.9, 0.6, 2.2, -0.5, 5.1]] as const)
+    .forEach(([x, z, h, lean, turn], k) => {
+      const p = model ? fit(model, h) : palm(h, lean, turn, 11 + k);
+      if (model) p.rotation.y = turn;
+      p.position.set(x, 0, z); g.add(p);
+    });
+  // low grasses at the water's edge
+  const grass = new THREE.MeshStandardMaterial({ color: '#46552c', roughness: 1, side: THREE.DoubleSide });
+  for (let k = 0; k < 26; k++) {
+    const a = r() * Math.PI * 2, d = R * (1.05 + r() * 0.25);
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3 + r() * 0.25, 3), grass);
+    blade.position.set(Math.cos(a) * d * 1.35, 0.15, Math.sin(a) * d * 0.8); blade.rotation.z = (r() - 0.5) * 0.5;
+    g.add(blade);
+  }
+  return g;
+}
+
+/** The Dubai skyline, far behind the dunes: dark shapes against a faint glow low in the sky.
+ *  No lit windows, nothing shines: only the outline (Burj Khalifa, the Burj Al Arab's sail, the
+ *  Emirates Towers, and the towers around them). */
+function skyline() {
+  const g = new THREE.Group();
+  const near = new THREE.MeshBasicMaterial({ color: '#05060a', fog: false });
+  const far = new THREE.MeshBasicMaterial({ color: '#0b0d14', fog: false });
+  const add = (pts: number[][], x: number, m: THREE.Material, z = 0) => {
+    const sh = new THREE.Shape(pts.map(([px, py]) => new THREE.Vector2(px, py)));
+    const mesh = new THREE.Mesh(new THREE.ShapeGeometry(sh), m);
+    mesh.position.set(x, -0.4, z); g.add(mesh);
+  };
+  const box = (x: number, w: number, h: number, m: THREE.Material, z = 0, spire = 0) =>
+    add([[0, 0], [w, 0], [w, h], ...(spire ? [[w * 0.55, h], [w * 0.5, h + spire], [w * 0.45, h]] : []), [0, h]], x, m, z);
+  // Burj Khalifa: stepping in as it rises, to a needle
+  const bk: number[][] = [];
+  const steps = [[1.1, 0], [1.1, 1.6], [0.86, 1.6], [0.86, 3.0], [0.64, 3.0], [0.64, 4.3], [0.45, 4.3], [0.45, 5.4], [0.28, 5.4], [0.28, 6.2], [0.12, 6.2], [0.03, 8.3]];
+  steps.forEach(([hx, y]) => bk.push([-hx, y]));
+  [...steps].reverse().forEach(([hx, y]) => bk.push([hx, y]));
+  add(bk, 0, near);
+  // the Burj Al Arab: a sail on the sea, its mast above
+  add([[0, 0], [0, 3.6], [0.06, 3.6], [0.06, 4.2], [0.1, 3.6], [1.5, 1.6], [1.3, 0]], 12, near);
+  // the Emirates Towers: two slanted wedges
+  add([[0, 0], [0.7, 0], [0.7, 3.8], [0, 4.4]], -6, near); add([[0, 0], [0.6, 0], [0.6, 3.0], [0, 3.5]], -5.1, near);
+  // the city around them: a near row and a far, paler row
+  const r = rng(29);
+  for (let x = -20; x < 20; x += 0.7 + r() * 0.9) {
+    if (Math.abs(x) < 1.4 || (x > 11 && x < 14) || (x > -6.4 && x < -4.3)) continue;
+    const h = 0.5 + r() ** 2 * 2.4 * (1 - Math.abs(x) / 26);
+    box(x, 0.45 + r() * 0.6, h, near, 0.02, r() < 0.15 ? 0.6 : 0);
+  }
+  for (let x = -24; x < 24; x += 0.6 + r() * 0.8) box(x, 0.5 + r() * 0.7, 0.8 + r() * 2.2 * (1 - Math.abs(x) / 30), far, -0.5);
+  // the faint glow of the city in the haze behind it (so the outline can be seen at all)
+  const c = document.createElement('canvas'); c.width = 4; c.height = 128;
+  const x = c.getContext('2d')!; const gr = x.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, 'rgba(60,64,86,0)'); gr.addColorStop(0.7, 'rgba(60,64,86,0.35)'); gr.addColorStop(1, 'rgba(70,66,80,0.55)');
+  x.fillStyle = gr; x.fillRect(0, 0, 4, 128);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(60, 9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }));
+  glow.position.set(0, 4.1, -1.5); g.add(glow);
+  g.scale.setScalar(1.15);
+  return g;
+}
 
 /** Small deterministic random, so every passage looks the same on each visit. */
 function rng(seed: number) {
