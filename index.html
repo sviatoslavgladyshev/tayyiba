@@ -10,8 +10,8 @@
     <!-- The opening, before any other file has loaded: black, and nothing else shows (no unstyled
          text) until the camp has come out of the dark: only the welcome, the sparks and the 3D canvas. -->
     <style>html,body{background:#030303;margin:0}html.opening body>:not(#gl):not(#veil):not(#sparks):not(#welcome):not(.cursor){opacity:0!important;pointer-events:none!important}html.opening #veil>*{display:none}#veil{z-index:40;background:#030303;position:fixed;inset:0}</style>
-    <script type="module" crossorigin src="./assets/index-DjAattBo.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CrJfWUda.css">
+    <script type="module" crossorigin src="./assets/index-CWY7EpVR.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B308iEZB.css">
   </head>
   <body>
     <canvas id="gl" aria-hidden="true"></canvas>
@@ -29,6 +29,8 @@
       <button id="help-btn" class="qmark" data-hover aria-label="Help and presenter keys" title="Help (?)">?</button>
       <!-- Chapter rail: one mark per chapter; click to jump. -->
       <nav id="rail" class="rail" aria-label="Chapters">
+        <button id="mobile-begin" class="mobile-begin">Explore camp →</button>
+        <button id="mobile-games" class="mobile-begin">Play games →</button>
         <div id="scroll-cue" class="cue" aria-hidden="true"><span></span><em class="cue__text">Scroll to begin</em></div>
       </nav>
       <span aria-hidden="true"></span>
@@ -49,7 +51,8 @@
           <button id="t-fullscreen" data-hover>Fullscreen</button>
           <button id="t-restart" data-hover>Start over</button>
         </div>
-        <dl>
+        <dl class="touch-guide"><dt>Tap</dt><dd>Choose a chapter, dish or answer</dd><dt class="live-room-tip">Drag</dt><dd class="live-room-tip">Look around the room</dd></dl>
+        <dl class="keyboard-guide">
           <dt>→ ←</dt><dd>Next / back</dd>
           <dt>1–4</dt><dd>Choose an answer</dd>
           <dt>Space</dt><dd>Reveal the answer</dd>
@@ -60,6 +63,7 @@
           <dt>L</dt><dd>Low power (no 3D)</dd>
           <dt>?</dt><dd>This panel</dd>
         </dl>
+        <button class="help-close">Close help</button>
         <footer class="help__credit">
           <p>Made by Sviatoslav Gladyshev · Elementary Arabic 1 · © 2026. All rights reserved.</p>
           <p>3D models and textures remain the work of their authors and are used under their own licences (CC BY / CC0). Full list in CREDITS.md.</p>
